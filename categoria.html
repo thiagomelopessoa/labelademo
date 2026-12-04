@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA BELA MORENA</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- MENU -->
+    <header id="menu" class="fixo">
+        <div class="menu-esquerda">
+            <!-- as três barrinhas: só aparecem no celular -->
+            <button type="button" class="hamburguer" id="botao-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-links">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="menu-links" id="menu-links" aria-label="Menu principal">
+                <a href="pag.html#moda">Moda</a>
+                <a href="pag.html#localizacao">Localização</a>
+                <a href="pag.html#contato">Contato</a>
+            </nav>
+        </div>
+
+        <a href="pag.html" class="logo" aria-label="La Bela - início">
+            <img src="imagens/logo850.png" alt="Logo La Bela">
+        </a>
+
+        <div class="menu-icones">
+            <button type="button" aria-label="Buscar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><line x1="14.5" y1="14.5" x2="21" y2="21"/></svg>
+            </button>
+            <button type="button" aria-label="Minha conta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+            </button>
+            <button type="button" id="botao-favorito" aria-label="Favoritos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>
+                <span class="contador" id="contador-favorito">0</span>
+            </button>
+            <button type="button" aria-label="Carrinho">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l3 11h11l2-8H7"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="18" cy="19.5" r="1.3"/></svg>
+            <span class="contador" id="contador-carrinho">0</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="wpp">
+        <a href="https://wa.me" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp" class="whatsapp-float">WhatsApp</a>        
+    </section>
+    <section class="secao" id="categoria">
+        <a href="pag.html#moda" class="voltar">Voltar</a>
+        <h2 id="titulo-categoria">PRODUTOS</h2>
+
+        <div class="produtos">
+
+            <article class="produto">
+                 <div class="produto-foto">
+                    <img src="produtos/short.png.jpg" alt="short">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>SHORT</h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+
+            <article class="produto">
+                <div class="produto-foto">
+                    <img src="produtos/croped.png.jpg" alt="croped">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>CROPED</h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+
+            <article class="produto">
+                <div class="produto-foto">
+                    <img src="produtos/conjunto saia.png.jpg" alt="saia">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>CONJUNTO COM SAIA</h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+
+            <article class="produto">
+                <div class="produto-foto">
+                    <img src="produtos/conjunto botao.png.jpg" alt="botao">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>CONJUNTO/BOTÃO COM SAIA </h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+
+            <article class="produto">
+                <div class="produto-foto">
+                    <img src="produtos/camisa.png.jpg" alt="camisa">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>CAMISA</h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+
+            <article class="produto">
+                <div class="produto-foto">
+                    <img src="produtos/conjunto copred.png.jpg" alt="croped">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>CONJUNTO - TOMARA QUE CAIA</h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+
+            <article class="produto">
+                <div class="produto-foto">
+                    <img src="produtos/bermudao.png.jpg" alt="bermuda">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>CONJUNTO CROPED + BERMUDÃO</h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+
+            <article class="produto">
+                <div class="produto-foto">
+                    <img src="produtos/colete.png.jpg" alt="colete">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>COLETE</h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+
+            <article class="produto">
+                <div class="produto-foto">
+                    <img src="produtos/blusa.png.jpg" alt="blusa">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>CONJUNTO CORSET</h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+
+            <article class="produto">
+                <div class="produto-foto">
+                    <img src="produtos/bota.png.jpg" alt="bota">
+                    <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+                </div>
+                <h3>CONJUNTO + BOTA</h3>
+                <p class="preco">R$49,99</p>
+                <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+                <a class="btn-comprar" href="https://wa.me">Comprar</a>
+            </article>
+   
+
+        </div>
+
+    </section>
+
+    <footer></footer>
+
+    <div class="painel-fundo" id="painel-fundo"></div>
+
+    <aside class="painel" id="painel-favorito" aria-label="Favoritos">
+    <div class="painel-topo">
+        <h2>Favoritos</h2>
+        <button type="button" class="painel-fechar" id="fechar-favoritos" aria-label="Fechar">X</button>
+    </div>
+    <div class="painel-lista" id="lista-favoritos"></div>
+    </aside>
+    
+    <script src="js.js"></script>
+</body>
+</html>

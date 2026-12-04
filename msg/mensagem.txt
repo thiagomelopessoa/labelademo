@@ -1,0 +1,41 @@
+Oi, [nome]! Tudo bem? Segue o resumo de como vai funcionar o site da La Bela Morena, para a gente alinhar tudo antes de começar.
+
+*O que o site vai ter*
+• Vitrine com as peças organizadas por categoria (conjuntos, cropped, blusas, calças e vestidos)
+• Favoritos e carrinho, onde a cliente guarda o que gostou
+• Finalização do pedido com a mensagem já pronta para o WhatsApp da loja
+• Conta de cliente (login), para ela salvar favoritos e carrinho
+• Um painel só seu, onde você vê as vendas, quantos itens estão favoritados e quantos estão em carrinhos, e onde cadastra peças, preços e estoque
+
+*Como vamos fazer, em fases*
+1. Fase 1: vitrine, favoritos, carrinho e pedido pelo WhatsApp. Já dá para começar a vender.
+2. Fase 2: login das clientes e pedidos salvos no sistema.
+3. Fase 3: painel completo e Pix automático.
+Assim você já usa o site cedo e a gente vai melhorando aos poucos.
+
+*Sobre o pagamento (aqui a decisão é sua)*
+A) Pix manual: o site mostra o QR Code com o valor e você confere no app do banco. Custo zero.
+B) Pix automático com taxa: o pedido aparece como pago sozinho, e o serviço cobra uma pequena taxa por venda.
+C) Pix automático sem taxa: também é automático, mas precisa de MEI/CNPJ e leva mais tempo para ser feito.
+Minha sugestão: começar na A e mudar para B ou C quando as vendas crescerem.
+
+*Preciso que você me responda*
+1. Você tem MEI ou CNPJ?
+2. Prefere conferir o Pix você mesma no começo, ou pagar uns centavos por venda e não precisar conferir?
+3. Como quer ser avisada de um pedido novo: e-mail, WhatsApp ou só no painel?
+4. Suas clientes costumam ter e-mail ou usam só WhatsApp?
+
+*O que vou precisar de você*
+Fotos das peças com nome e preço, o número do WhatsApp da loja, endereço, horário de funcionamento e o Instagram da loja.
+
+*Valores e prazos*
+• Fase 1: R$ [valor], prazo de [prazo]
+• Fase 2: R$ [valor], prazo de [prazo]
+• Fase 3: R$ [valor], prazo de [prazo]
+• Manutenção mensal: R$ [valor]
+Forma de pagamento: [50]% de entrada e o restante na entrega de cada fase.
+O domínio (o endereço do site) e as taxas do serviço de pagamento ficam por conta da loja.
+
+O que está acima é o combinado. Se você quiser algo novo depois, eu te passo um novo orçamento, para ficar tudo claro para os dois.
+
+Se estiver de acordo, me responde as perguntas acima que eu já começo!
