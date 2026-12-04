@@ -1,0 +1,806 @@
+/* ---------- Variáveis (mude as cores aqui) ---------- */
+:root {
+    --ouro: #d9c08c;      /* menu e ícones */
+    --creme: #efe4cf;     /* título */
+    --roxo: #3d2459;      /* fundo do menu ao rolar */
+    --lilas: #9886ba;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Playfair Display", Georgia, serif;
+}
+
+/* ---------- MENU ---------- */
+#menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 14px 24px;
+    background: transparent;
+    transition: background-color 0.35s ease, padding 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* quando rolar a página, o JS adiciona a classe "rolou" */
+#menu.rolou {
+    background-color: #9886babd;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+
+/* links à esquerda */
+.menu-links {
+    display: flex;
+    gap: 22px;
+}
+
+.menu-links a {
+    color: var(--ouro);
+    text-decoration: none;
+    text-transform: uppercase;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.2s;
+}
+
+.menu-links a:hover {
+    opacity: 0.7;
+}
+
+/* três barrinhas: escondidas no computador, aparecem só no celular */
+.hamburguer {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.hamburguer span {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background-color: var(--ouro);
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s ease, opacity 0.2s ease;
+}
+
+/* quando o menu está aberto, as barrinhas viram um X */
+.hamburguer.aberto span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.hamburguer.aberto span:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburguer.aberto span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+/* logo no centro */
+.logo img {
+    display: block;
+    height: 140px;
+    width: auto;
+    transition: height 0.35s ease;
+}
+
+#menu.rolou .logo img {
+    margin-top: -20px;
+    margin-bottom: -18px;
+}
+
+/* ícones à direita */
+.menu-icones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+}
+
+.menu-icones button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    line-height: 0;
+}
+
+.menu-icones svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--ouro);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+    transition: opacity 0.2s;
+}
+
+.menu-icones button:hover svg {
+    opacity: 0.7;
+}
+
+/* ---------- PRIMEIRA TELA (foto) ---------- */
+.hero {
+    position: relative;
+    height: 100vh;
+    min-height: 480px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* leve escurecido no topo para o menu ficar legível */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0) 25%);
+    pointer-events: none;
+}
+
+.hero-titulo {
+    position: relative;
+    font-weight: 400;
+    font-size: clamp(8rem, 6.4vw, 6rem);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: #ebd9bb70;
+    opacity: 0.85;
+    margin-top: -2vh;
+}
+
+/* seta no rodapé da foto */
+.seta-descer {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: 0;
+}
+
+.seta-descer svg {
+    width: 46px;
+    height: 24px;
+    fill: none;
+    stroke: var(--creme);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
+}
+
+/* ---------- Seções de exemplo ---------- */
+.secao {
+    min-height: 100vh;
+    padding: 120px 40px 40px;
+    background: #faf6ef;
+}
+
+.secao:nth-of-type(even) {
+    background: #f1e9db;
+}
+
+/* ---------- CELULAR ---------- */
+@media (max-width: 768px) {
+    #menu {
+        padding: 10px 14px;
+    }
+
+    /* mostra as três barrinhas */
+    .hamburguer {
+        display: flex;
+    }
+
+    /* os links viram um painel que abre embaixo do menu */
+    .menu-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        flex-direction: column;
+        gap: 0;
+        background-color: var(--roxo);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .menu-links.aberto {
+        display: flex;
+    }
+
+    .menu-links a {
+        font-size: 15px;
+        padding: 16px 24px;
+        border-top: 1px solid rgba(217, 192, 140, 0.25);
+        text-shadow: none;
+    }
+
+    .logo img {
+        height: 80px;
+    }
+
+    .menu-icones {
+        gap: 8px;
+    }
+
+    .menu-icones svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .hero-titulo {
+        font-size: 9vw;
+        letter-spacing: 0.03em;
+    }
+}
+
+.produtos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 30px;
+}
+
+.produto {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    padding: 18px;
+}
+
+.produto img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    display: block;
+}
+
+.produto h3 {
+    font-weight: 400;
+    margin: 14px 10px 4px;
+}
+
+.preco {
+    margin-bottom: 12px;
+}
+
+.btn-comprar {
+    display: inline-block;
+    padding: 10px 28px;
+    background-color: var(--lilas);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.produto img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    display: block;
+}
+
+.secao  {
+    text-align: center;
+}
+
+.produto-foto {
+    position: relative;
+}
+
+.btn-favorito {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: #555;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.btn-favorito.ativo {
+    color: #d63a5b
+}
+
+.btn-carrinho {
+    border: 1px solid var(--lilas);
+    color: var(--lilas);
+    border-radius: 6px;
+    font-family: inherit;
+    cursor: pointer;
+    display: block;
+    margin: 0 auto 10px;
+    padding: 10px 20px;
+    background: transparent
+}
+
+.menu-icones button {
+    position: relative;
+}
+
+.contador {
+    display: none;
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: #d63a5b;
+    color: #fff;
+    font-size: 10px;
+    line-height: 16px;
+    justify-content: center;
+}
+
+.contador.visivel {
+    display: flex;
+}
+
+.localizacao {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: center;
+    margin-top: 30px;
+}
+
+.endereco p {
+    margin-bottom: 8px;
+}
+
+.endereco h3 {
+    font-weight: 400;
+    margin-bottom: 14px;
+}
+
+.mapa iframe {
+    width: 1200px;
+    height: 800px;
+    border: 0;
+    border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+    .localizacao {
+        grid-template-columns: 1fr;
+    }
+
+    .mapa iframe {
+        height: 300px;
+    }
+}
+
+ .whatsapp-float {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #25d366;
+    padding: 14px 20px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    z-index: 9999;
+  }
+  .wpp img {
+    width: 30px;
+    height: 30px;
+  }
+
+   .whatsapp-float:hover {
+    background-color: #1ebe5d;
+  }
+
+  .whatsapp-float {
+    z-index: 9999;
+    opacity: 0;               /* começa invisível */
+    pointer-events: none;     /* e não dá para clicar enquanto invisível */
+    transition: opacity 0.3s, background-color 0.3s;
+}
+
+.whatsapp-float.visivel {
+    opacity: 1;               /* aparece quando ganha a classe "visivel" */
+    pointer-events: auto;
+}
+
+  .categorias {
+    margin-top: 30px;
+  }
+
+  .categorias-lista {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .categorias-lista::-webkit-scrollbar {
+    display: none;
+  }
+
+  .categoria {
+    position: relative;
+    flex: 0 0 calc((100% - 24px) / 5);
+    aspect-ratio: 3 / 5;
+    scroll-snap-align: start;
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .categoria img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .categoria::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 45%);
+  }
+
+  .categoria-info {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    z-index: 1;
+    text-align: left;
+    color: #fff;
+  }
+
+  .categoria-info h3 {
+    font-weight: 400;
+    font-size: 1.6rem;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+
+  .ver-mais {
+    display: inline-block;
+    padding: 10px 22px;
+    border: 1px solid #fff;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    transition: background-color 0.3s, color 0.3s;
+  }
+
+.categoria:hover .ver-mais {
+    background: #fff;
+    color: #333;
+}
+
+#menu.fixo {
+    background-color: var(--lilas);
+}
+
+#categoria {
+    padding-top: 200px;
+}
+
+.voltar {
+    display: inline-block;
+    margin-bottom: 14px;
+    color: var(--lilas);
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .categoria {
+        flex: 0 0 calc((100% - 6px) / 2);
+    }
+
+    .categoria-info {
+        left: 12px;
+        bottom: 12px;
+    }
+
+    .categoria-info h3 {
+        font-size: 1.1rem;
+    }
+
+    #categoria {
+        padding-top: 130px;
+    }
+}
+
+/* ---------- CONTATO ---------- */
+#contato {
+    min-height: auto;          /* era 100vh: agora a seção tem só o tamanho do conteúdo */
+    padding: 60px 40px;
+}
+
+.contato-info {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    flex-wrap: wrap;           /* no celular as caixas descem, uma embaixo da outra */
+    margin-top: 30px;
+}
+
+.contato-item h3 {
+    font-weight: 400;
+    margin-bottom: 12px;
+}
+
+.contato-item p {
+    margin-bottom: 6px;
+}
+
+.contato-item p a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.btn-insta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    transition: opacity 0.3s;
+}
+
+.btn-insta:hover {
+    opacity: 0.8;
+}
+
+.btn-insta img {
+    width: 50px;
+    height: 50px;
+}
+
+/* ---------- AJUSTES DO CELULAR ---------- */
+@media (max-width: 768px) {
+
+    /* seções mais justas e sem altura de tela cheia */
+    .secao {
+        min-height: auto;
+        padding: 110px 16px 30px;
+    }
+
+    /* produtos: 2 por linha, menores */
+    .produtos {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .produto {
+        padding: 8px;
+    }
+
+    .produto h3 {
+        font-size: 13px;
+        margin: 10px 4px 4px;
+    }
+
+    .preco {
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .btn-favorito {
+        width: 30px;
+        height: 30px;
+        font-size: 16px;
+        top: 6px;
+        right: 6px;
+    }
+
+    .btn-carrinho {
+        width: 100%;
+        padding: 8px 6px;
+        font-size: 11px;
+    }
+
+    .produto .btn-comprar {
+        display: block;
+        padding: 8px 6px;
+        font-size: 12px;
+    }
+
+    /* mapa maior e do tamanho da tela */
+    .mapa iframe {
+        width: 100%;
+        height: 420px;
+    }
+
+    /* contato mais compacto */
+    #contato {
+        padding: 40px 16px;
+    }
+
+    .contato-info {
+        gap: 30px;
+    }
+
+    /* logo centralizada na barra depois de rolar */
+    #menu.rolou .logo img {
+        margin-top: -6px;
+        margin-bottom: -6px;
+    }
+}
+
+.hero-slides {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.hero-slides img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;                       /* todas invisíveis... */
+    transition: opacity 1s ease;      /* ...e aparecem aos poucos */
+}
+
+.hero-slides img.ativo {
+    opacity: 1;                       /* ...menos a que tem a classe "ativo" */
+}
+
+.hero::before {
+    z-index: 1;
+}
+
+.hero-titulo {
+    z-index: 2;
+}
+
+.seta-descer {
+    z-index: 2;
+}
+
+/* ---------- PAINEL LATERAL ---------- */
+.painel-fundo {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 10000;
+}
+
+.painel-fundo.aberto {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.painel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 360px;
+    max-width: 90%;
+    height: 100%;
+    background: #fff;
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.2);
+    transform: translateX(100%);      /* escondido fora da tela, à direita */
+    transition: transform 0.35s ease;
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+}
+
+.painel.aberto {
+    transform: translateX(0);         /* desliza para dentro da tela */
+}
+
+.painel-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.painel-topo h2 {
+    font-weight: 400;
+    font-size: 1.3rem;
+}
+
+.painel-fechar {
+    background: none;
+    border: none;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.painel-lista {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 20px;
+}
+
+.item-painel {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.item-painel img {
+    width: 64px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.item-info {
+    flex: 1;
+    text-align: left;
+}
+
+.item-info h3 {
+    font-weight: 400;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.item-info p {
+    font-size: 13px;
+    color: #6b5b45;
+}
+
+.item-remover {
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.item-remover:hover {
+    color: #d63a5b;
+}
+
+.painel-vazio {
+    text-align: center;
+    color: #888;
+    margin-top: 40px;
+}
+
+body.sem-rolagem {
+    overflow: hidden;                 /* impede a página de rolar atrás do painel */
+}
