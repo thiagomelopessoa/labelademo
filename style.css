@@ -868,3 +868,11 @@ body.sem-rolagem {
     margin-top: 40px;
     color: #888;
 }
+
+#menu {
+    transition: transform 0.35s ease, background-color 0.35s ease, padding 0.35s ease, box-shadow 0.35s ease;
+}
+
+#menu.escondido {
+    transform: translateY(-150%);     /* sobe e sai da tela */
+}

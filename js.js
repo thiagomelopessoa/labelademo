@@ -5,9 +5,10 @@ function atualizarMenu() {
     const atual = window.scrollY;
     const diferenca = atual - ultimoScroll;
 
-    // no topo da página, sempre transparente
+    // no topo da página: sempre visível e transparente
     if (atual <= 50) {
         menu.classList.remove("rolou");
+        menu.classList.remove("escondido");
         ultimoScroll = atual;
         return;
     }
@@ -15,10 +16,17 @@ function atualizarMenu() {
     // ignora movimentos muito pequenos, para não ficar piscando
     if (Math.abs(diferenca) < 5) return;
 
+    // não esconde a barra se o menu do celular estiver aberto
+    if (menu.querySelector(".menu-links.aberto")) {
+        ultimoScroll = atual;
+        return;
+    }
+
     if (diferenca > 0) {
-        menu.classList.add("rolou");      // rolando para baixo: colorido
+        menu.classList.add("rolou");            // descendo: barra colorida aparece
+        menu.classList.remove("escondido");
     } else {
-        menu.classList.remove("rolou");   // rolando para cima: transparente
+        menu.classList.add("escondido");        // subindo: a barra inteira some
     }
 
     ultimoScroll = atual;
