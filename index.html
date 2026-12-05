@@ -34,7 +34,7 @@
         </a>
 
         <div class="menu-icones">
-            <button type="button" aria-label="Buscar">
+           <button type="button" id="botao-busca" aria-label="Buscar">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><line x1="14.5" y1="14.5" x2="21" y2="21"/></svg>
             </button>
             <button type="button" aria-label="Minha conta">
@@ -90,7 +90,7 @@
                     </div>
                 </a>
 
-                <a href="categoria.html?tipo=camisas" class="categoria">
+                <a href="categoria.html?tipo=blusas" class="categoria">
                     <img src="categoria/blusa.jpg" alt="camisas">
                     <div class="categoria-info">
                         <h3>BLUSAS</h3>
@@ -280,6 +280,14 @@
     </section>
 
     <footer></footer>
+
+<div class="busca" id="busca">
+    <form class="busca-form" id="form-busca">
+        <input type="search" id="campo-busca" placeholder="Buscar peças pelo nome" autocomplete="off">
+        <button type="submit" class="busca-enviar">Buscar</button>
+        <button type="button" class="busca-fechar" id="fechar-busca" aria-label="Fechar">×</button>
+    </form>
+</div>
     
     
 <div class="painel-fundo" id="painel-fundo"></div>

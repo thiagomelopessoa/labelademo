@@ -47,15 +47,6 @@ linksMenu.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", fecharMenu);
 });
 
-/*--FAVORITO--*/
-
-document.querySelectorAll('.btn-favorito').forEach((botao) => {
-    botao.addEventListener('click', () => {
-        const ativo = botao.classList.toggle('ativo');
-        botao.textContent = ativo ? "♥" : "♡";
-    });
-});
-
 /*--cariinho--*/
 
 let totalCarinho = 0;
@@ -238,3 +229,68 @@ document.addEventListener('keydown', (e) => {
 
 // ao carregar a página, mostra o que já estava salvo
 atualizarFavoritos();
+
+/*--PESQUISA--*/
+
+const barraBusca = document.getElementById('busca');
+const campoBusca = document.getElementById('campo-busca');
+const botaoBusca = document.getElementById('botao-busca');
+
+// abrir e fechar a barra
+function abrirBusca() {
+    barraBusca.classList.add('aberto');
+    painelFundo.classList.add('aberto');
+    campoBusca.focus();                       // já deixa o cursor no campo
+}
+
+function fecharBusca() {
+    barraBusca.classList.remove('aberto');
+    painelFundo.classList.remove('aberto');
+}
+
+botaoBusca.addEventListener('click', abrirBusca);
+document.getElementById('fechar-busca').addEventListener('click', fecharBusca);
+painelFundo.addEventListener('click', fecharBusca);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fecharBusca();
+});
+
+// ao enviar (Enter ou botão Buscar): vai para a página de resultados
+document.getElementById('form-busca').addEventListener('submit', (e) => {
+    e.preventDefault();                       // impede o envio padrão do formulário
+    const texto = campoBusca.value.trim();
+    if (texto === '') return;
+    window.location.href = 'categoria.html?busca=' + encodeURIComponent(texto);
+});
+
+// tira maiúsculas e acentos, para "bermudao" achar "BERMUDÃO"
+function limpar(texto) {
+    return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+// na página de resultados: mostra só as peças que combinam
+const termoBusca = new URLSearchParams(window.location.search).get('busca');
+
+if (tituloCategoria && termoBusca) {
+    tituloCategoria.textContent = 'RESULTADOS PARA "' + termoBusca.toUpperCase() + '"';
+
+    let encontrados = 0;
+
+    document.querySelectorAll('.produto').forEach((produto) => {
+        const nome = limpar(produto.querySelector('h3').textContent);
+
+        if (nome.includes(limpar(termoBusca))) {
+            encontrados++;
+        } else {
+            produto.style.display = 'none';
+        }
+    });
+
+    if (encontrados === 0) {
+        const aviso = document.createElement('p');
+        aviso.className = 'sem-resultado';
+        aviso.textContent = 'Nenhum produto encontrado.';
+        document.querySelector('.produtos').after(aviso);
+    }
+}

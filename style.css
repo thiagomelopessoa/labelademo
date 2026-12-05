@@ -804,3 +804,61 @@ body {
 body.sem-rolagem {
     overflow: hidden;                 /* impede a página de rolar atrás do painel */
 }
+
+/* ---------- BARRA DE BUSCA ---------- */
+.busca {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: #fff;
+    padding: 24px 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    transform: translateY(-100%);     /* escondida acima da tela */
+    transition: transform 0.35s ease;
+    z-index: 10001;                   /* acima do fundo escuro (10000) */
+}
+
+.busca.aberto {
+    transform: translateY(0);         /* desce para dentro da tela */
+}
+
+.busca-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.busca-form input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 16px;                  /* 16px evita o zoom automático no iPhone */
+}
+
+.busca-enviar {
+    padding: 12px 22px;
+    background: var(--lilas);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.busca-fechar {
+    background: none;
+    border: none;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.sem-resultado {
+    margin-top: 40px;
+    color: #888;
+}
