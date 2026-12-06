@@ -1,7 +1,10 @@
+/* ---------- MENU ---------- */
 const menu = document.getElementById("menu");
 let ultimoScroll = window.scrollY;
 
 function atualizarMenu() {
+    if (!menu) return;
+
     const atual = window.scrollY;
     const diferenca = atual - ultimoScroll;
 
@@ -32,159 +35,164 @@ function atualizarMenu() {
     ultimoScroll = atual;
 }
 
-window.addEventListener("scroll", atualizarMenu);
-atualizarMenu();
+if (menu) {
+    window.addEventListener("scroll", atualizarMenu);
+    atualizarMenu();
+}
 
 /* ---------- Menu do celular (três barrinhas) ---------- */
 const botaoMenu = document.getElementById("botao-menu");
 const linksMenu = document.getElementById("menu-links");
 
 function fecharMenu() {
+    if (!linksMenu || !botaoMenu) return;
     linksMenu.classList.remove("aberto");
     botaoMenu.classList.remove("aberto");
     botaoMenu.setAttribute("aria-expanded", "false");
 }
 
-botaoMenu.addEventListener("click", () => {
-    const abriu = linksMenu.classList.toggle("aberto");
-    botaoMenu.classList.toggle("aberto", abriu);
-    botaoMenu.setAttribute("aria-expanded", abriu ? "true" : "false");
-});
+if (botaoMenu && linksMenu) {
+    botaoMenu.addEventListener("click", () => {
+        const abriu = linksMenu.classList.toggle("aberto");
+        botaoMenu.classList.toggle("aberto", abriu);
+        botaoMenu.setAttribute("aria-expanded", abriu ? "true" : "false");
+    });
 
-linksMenu.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", fecharMenu);
-});
+    linksMenu.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", fecharMenu);
+    });
+}
 
-/*--cariinho--*/
-
+/* ---------- CARRINHO ---------- */
 let totalCarinho = 0;
-const contador = document.getElementById('contador-carrinho');
+const contador = document.getElementById("contador-carrinho");
 
-document.querySelectorAll('.btn-carrinho').forEach((botao) => {
-    botao.addEventListener('click', () => {
-        totalCarinho++
-        contador.textContent = totalCarinho
-        contador.classList.add('visivel');
+document.querySelectorAll(".btn-carrinho").forEach((botao) => {
+    botao.addEventListener("click", () => {
+        totalCarinho++;
+        if (contador) {
+            contador.textContent = totalCarinho;
+            contador.classList.add("visivel");
+        }
     });
 });
 
-const tipo = new URLSearchParams(window.location.search).get('tipo');
+/* ---------- FILTRO DE CATEGORIA ---------- */
+const tipo = new URLSearchParams(window.location.search).get("tipo");
 
 const nomesCatergorias = {
-    conjuntos: 'CONJUNTOS',
-    cropped: 'CROPPED',
-    blusas: 'BLUSAS',
-    calcas: 'CALÇAS',
-    vestidos: 'VESTIDOS'
-}
+    conjuntos: "CONJUNTOS",
+    cropped: "CROPPED",
+    blusas: "BLUSAS",
+    calcas: "CALÇAS",
+    vestidos: "VESTIDOS"
+};
 
-const tituloCategoria = document.getElementById('titulo-categoria');
+const tituloCategoria = document.getElementById("titulo-categoria");
 
 if (tituloCategoria && tipo) {
-    tituloCategoria.textContent = nomesCatergorias[tipo] || 'PRODUTOS'
+    tituloCategoria.textContent = nomesCatergorias[tipo] || "PRODUTOS";
 
-    document.querySelectorAll('.produto').forEach((produto) => {
-        if(produto.dataset.categoria !== tipo) {
-            produto.style.display = 'none';
+    document.querySelectorAll(".produto").forEach((produto) => {
+        if (produto.dataset.categoria !== tipo) {
+            produto.style.display = "none";
         }
-    })
+    });
 }
 
-/*--BOTÃO DO WHATSAPP (aparece depois da primeira tela)--*/
-
-const botaoWpp = document.querySelector('.whatsapp-float');
-const primeiraTela = document.querySelector('.hero');
+/* ---------- BOTÃO DO WHATSAPP (aparece depois da primeira tela) ---------- */
+const botaoWpp = document.querySelector(".whatsapp-float");
+const primeiraTela = document.querySelector(".hero");
 
 function atualizarWpp() {
     if (!botaoWpp) return;
     const limite = primeiraTela ? primeiraTela.offsetHeight - 100 : -1;
-    botaoWpp.classList.toggle('visivel', window.scrollY > limite);
+    botaoWpp.classList.toggle("visivel", window.scrollY > limite);
 }
 
-window.addEventListener('scroll', atualizarWpp);
-atualizarWpp();
+if (botaoWpp) {
+    window.addEventListener("scroll", atualizarWpp);
+    atualizarWpp();
+}
 
-/*--IMAGENS DA PRIMEIRA TELA (trocam sozinhas)--*/
-
-const imagensHero = document.querySelectorAll('.hero-slides img');
+/* ---------- IMAGENS DA PRIMEIRA TELA (trocam sozinhas) ---------- */
+const imagensHero = document.querySelectorAll(".hero-slides img");
 let imagemAtual = 0;
 
 if (imagensHero.length > 1) {
     setInterval(() => {
-        imagensHero[imagemAtual].classList.remove('ativo');
+        imagensHero[imagemAtual].classList.remove("ativo");
         imagemAtual = (imagemAtual + 1) % imagensHero.length;
-        imagensHero[imagemAtual].classList.add('ativo');
+        imagensHero[imagemAtual].classList.add("ativo");
     }, 5000);
 }
 
-/*--FAVORITOS (painel lateral)--*/
+/* ---------- FAVORITOS (painel lateral) ---------- */
+const painelFavoritos = document.getElementById("painel-favoritos");
+const painelFundo = document.getElementById("painel-fundo");
+const listaFavoritos = document.getElementById("lista-favoritos");
+const contadorFavoritos = document.getElementById("contador-favoritos");
+const botaoFavoritos = document.getElementById("botao-favoritos");
+const fecharFavoritosBtn = document.getElementById("fechar-favoritos");
 
-const painelFavoritos = document.getElementById('painel-favoritos');
-const painelFundo = document.getElementById('painel-fundo');
-const listaFavoritos = document.getElementById('lista-favoritos');
-const contadorFavoritos = document.getElementById('contador-favoritos');
-const botaoFavoritos = document.getElementById('botao-favoritos');
+let favoritos = JSON.parse(localStorage.getItem("favoritos")) || [];
 
-// lê os favoritos guardados no navegador (ou começa com a lista vazia)
-let favoritos = JSON.parse(localStorage.getItem('favoritos')) || [];
-
-// desenha os itens dentro do painel
 function desenharFavoritos() {
-    listaFavoritos.innerHTML = '';
+    if (!listaFavoritos) return;
+    listaFavoritos.innerHTML = "";
 
     if (favoritos.length === 0) {
         listaFavoritos.innerHTML = '<p class="painel-vazio">Você ainda não favoritou nenhuma peça.</p>';
     }
 
     favoritos.forEach((item) => {
-        const linha = document.createElement('div');
-        linha.className = 'item-painel';
+        const linha = document.createElement("div");
+        linha.className = "item-painel";
 
-        const foto = document.createElement('img');
+        const foto = document.createElement("img");
         foto.src = item.foto;
         foto.alt = item.nome;
 
-        const info = document.createElement('div');
-        info.className = 'item-info';
-        const nome = document.createElement('h3');
+        const info = document.createElement("div");
+        info.className = "item-info";
+        const nome = document.createElement("h3");
         nome.textContent = item.nome;
-        const preco = document.createElement('p');
+        const preco = document.createElement("p");
         preco.textContent = item.preco;
         info.append(nome, preco);
 
-        const remover = document.createElement('button');
-        remover.type = 'button';
-        remover.className = 'item-remover';
-        remover.setAttribute('aria-label', 'Remover dos favoritos');
-        remover.textContent = '×';
-        remover.addEventListener('click', () => removerFavorito(item.nome));
+        const remover = document.createElement("button");
+        remover.type = "button";
+        remover.className = "item-remover";
+        remover.setAttribute("aria-label", "Remover dos favoritos");
+        remover.textContent = "×";
+        remover.addEventListener("click", () => removerFavorito(item.nome));
 
         linha.append(foto, info, remover);
         listaFavoritos.appendChild(linha);
     });
 
-    // número na bolinha do coração do menu
-    contadorFavoritos.textContent = favoritos.length;
-    contadorFavoritos.classList.toggle('visivel', favoritos.length > 0);
+    if (contadorFavoritos) {
+        contadorFavoritos.textContent = favoritos.length;
+        contadorFavoritos.classList.toggle("visivel", favoritos.length > 0);
+    }
 }
 
-// deixa os corações das peças cheios (♥) ou vazios (♡) conforme a lista
 function sincronizarCoracoes() {
-    document.querySelectorAll('.produto').forEach((produto) => {
-        const botao = produto.querySelector('.btn-favorito');
+    document.querySelectorAll(".produto").forEach((produto) => {
+        const botao = produto.querySelector(".btn-favorito");
         if (!botao) return;
 
-        const nome = produto.querySelector('h3').textContent.trim();
+        const nome = produto.querySelector("h3").textContent.trim();
         const eFavorito = favoritos.some((f) => f.nome === nome);
 
-        botao.classList.toggle('ativo', eFavorito);
-        botao.textContent = eFavorito ? '♥' : '♡';
+        botao.classList.toggle("ativo", eFavorito);
+        botao.textContent = eFavorito ? "♥" : "♡";
     });
 }
 
-// salva e atualiza tudo na tela
 function atualizarFavoritos() {
-    localStorage.setItem('favoritos', JSON.stringify(favoritos));
+    localStorage.setItem("favoritos", JSON.stringify(favoritos));
     desenharFavoritos();
     sincronizarCoracoes();
 }
@@ -194,119 +202,148 @@ function removerFavorito(nome) {
     atualizarFavoritos();
 }
 
-// clicar no coração de uma peça: adiciona ou tira da lista
-document.querySelectorAll('.btn-favorito').forEach((botao) => {
-    botao.addEventListener('click', () => {
-        const produto = botao.closest('.produto');
-        const nome = produto.querySelector('h3').textContent.trim();
-        const preco = produto.querySelector('.preco').textContent.trim();
-        const foto = produto.querySelector('img').getAttribute('src');
+document.querySelectorAll(".btn-favorito").forEach((botao) => {
+    botao.addEventListener("click", () => {
+        const produto = botao.closest(".produto");
+        const nome = produto.querySelector("h3").textContent.trim();
+        const preco = produto.querySelector(".preco").textContent.trim();
+        const foto = produto.querySelector("img").getAttribute("src");
 
         const posicao = favoritos.findIndex((f) => f.nome === nome);
 
         if (posicao === -1) {
-            favoritos.push({ nome, preco, foto });   // não estava: adiciona
+            favoritos.push({ nome, preco, foto });
         } else {
-            favoritos.splice(posicao, 1);            // já estava: remove
+            favoritos.splice(posicao, 1);
         }
 
         atualizarFavoritos();
     });
 });
 
-// abrir e fechar o painel
 function abrirFavoritos() {
-    painelFavoritos.classList.add('aberto');
-    painelFundo.classList.add('aberto');
-    document.body.classList.add('sem-rolagem');
+    if (!painelFavoritos || !painelFundo) return;
+    painelFavoritos.classList.add("aberto");
+    painelFundo.classList.add("aberto");
+    document.body.classList.add("sem-rolagem");
 }
 
 function fecharFavoritos() {
-    painelFavoritos.classList.remove('aberto');
-    painelFundo.classList.remove('aberto');
-    document.body.classList.remove('sem-rolagem');
+    if (!painelFavoritos || !painelFundo) return;
+    painelFavoritos.classList.remove("aberto");
+    painelFundo.classList.remove("aberto");
+    document.body.classList.remove("sem-rolagem");
 }
 
-botaoFavoritos.addEventListener('click', abrirFavoritos);
-document.getElementById('fechar-favoritos').addEventListener('click', fecharFavoritos);
-painelFundo.addEventListener('click', fecharFavoritos);
+if (botaoFavoritos) botaoFavoritos.addEventListener("click", abrirFavoritos);
+if (fecharFavoritosBtn) fecharFavoritosBtn.addEventListener("click", fecharFavoritos);
+if (painelFundo) painelFundo.addEventListener("click", fecharFavoritos);
 
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') fecharFavoritos();
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") fecharFavoritos();
 });
 
-// ao carregar a página, mostra o que já estava salvo
 atualizarFavoritos();
 
-/*--PESQUISA--*/
+/* ---------- PESQUISA ---------- */
+const barraBusca = document.getElementById("busca");
+const campoBusca = document.getElementById("campo-busca");
+const botaoBusca = document.getElementById("botao-busca");
+const fecharBuscaBtn = document.getElementById("fechar-busca");
+const formBusca = document.getElementById("form-busca");
 
-const barraBusca = document.getElementById('busca');
-const campoBusca = document.getElementById('campo-busca');
-const botaoBusca = document.getElementById('botao-busca');
-
-// abrir e fechar a barra
 function abrirBusca() {
-    barraBusca.classList.add('aberto');
-    painelFundo.classList.add('aberto');
-    campoBusca.focus();                       // já deixa o cursor no campo
+    if (!barraBusca || !painelFundo || !campoBusca) return;
+    barraBusca.classList.add("aberto");
+    painelFundo.classList.add("aberto");
+    campoBusca.focus();
 }
 
 function fecharBusca() {
-    barraBusca.classList.remove('aberto');
-    painelFundo.classList.remove('aberto');
+    if (!barraBusca || !painelFundo) return;
+    barraBusca.classList.remove("aberto");
+    painelFundo.classList.remove("aberto");
 }
 
-botaoBusca.addEventListener('click', abrirBusca);
-document.getElementById('fechar-busca').addEventListener('click', fecharBusca);
-painelFundo.addEventListener('click', fecharBusca);
+if (botaoBusca) botaoBusca.addEventListener("click", abrirBusca);
+if (fecharBuscaBtn) fecharBuscaBtn.addEventListener("click", fecharBusca);
+if (painelFundo) painelFundo.addEventListener("click", fecharBusca);
 
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') fecharBusca();
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") fecharBusca();
 });
 
-// ao enviar (Enter ou botão Buscar): vai para a página de resultados
-document.getElementById('form-busca').addEventListener('submit', (e) => {
-    e.preventDefault();                       // impede o envio padrão do formulário
-    const texto = campoBusca.value.trim();
-    if (texto === '') return;
-    window.location.href = 'categoria.html?busca=' + encodeURIComponent(texto);
-});
+if (formBusca && campoBusca) {
+    formBusca.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const texto = campoBusca.value.trim();
+        if (texto === "") return;
+        window.location.href = "categoria.html?busca=" + encodeURIComponent(texto);
+    });
+}
 
-// tira maiúsculas e acentos, para "bermudao" achar "BERMUDÃO"
 function limpar(texto) {
-    return texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-// na página de resultados: mostra só as peças que combinam
-const termoBusca = new URLSearchParams(window.location.search).get('busca');
+const termoBusca = new URLSearchParams(window.location.search).get("busca");
 
 if (tituloCategoria && termoBusca) {
     tituloCategoria.textContent = 'RESULTADOS PARA "' + termoBusca.toUpperCase() + '"';
 
     let encontrados = 0;
 
-    document.querySelectorAll('.produto').forEach((produto) => {
-        const nome = limpar(produto.querySelector('h3').textContent);
+    document.querySelectorAll(".produto").forEach((produto) => {
+        const nome = limpar(produto.querySelector("h3").textContent);
 
         if (nome.includes(limpar(termoBusca))) {
             encontrados++;
         } else {
-            produto.style.display = 'none';
+            produto.style.display = "none";
         }
     });
 
     if (encontrados === 0) {
-        const aviso = document.createElement('p');
-        aviso.className = 'sem-resultado';
-        aviso.textContent = 'Nenhum produto encontrado.';
-        document.querySelector('.produtos').after(aviso);
+        const aviso = document.createElement("p");
+        aviso.className = "sem-resultado";
+        aviso.textContent = "Nenhum produto encontrado.";
+        const listaProdutos = document.querySelector(".produtos");
+        if (listaProdutos) listaProdutos.after(aviso);
     }
 }
 
+/* ---------- BOTÃO MINHA CONTA E PÁGINA DE LOGIN ---------- */
 const btnConta = document.querySelector('button[aria-label="Minha conta"]');
 
 if (btnConta) {
     btnConta.addEventListener("click", () => {
         window.location.href = "login.html";
+    });
+}
+
+const btnCriarConta = document.querySelector(".login-box .tela-inicial .criar");
+const telaInicial = document.querySelector(".login-box .tela-inicial");
+const formCadastro = document.querySelector(".login-box .form-cadastro");
+const btnVoltarLogin = document.querySelector(".login-box .voltar-login");
+
+if (btnCriarConta && telaInicial && formCadastro) {
+    btnCriarConta.addEventListener("click", () => {
+        telaInicial.style.display = "none";
+        formCadastro.style.display = "flex";
+    });
+}
+
+if (btnVoltarLogin && telaInicial && formCadastro) {
+    btnVoltarLogin.addEventListener("click", () => {
+        formCadastro.style.display = "none";
+        telaInicial.style.display = "flex";
+    });
+}
+
+if (formCadastro) {
+    formCadastro.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const dados = Object.fromEntries(new FormData(formCadastro));
+        console.log("Dados de cadastro:", dados);
     });
 }

@@ -17,8 +17,21 @@
 
         <div class="login">
             <img class="login-logo" src="imagens/logo la bela150.png" alt="logo">
-            <button class="criar">Criar conta</button>
-            <button class="entrar">Já tenho conta</button>
+
+            <div class="tela-inicial">
+                <button type="button" class="criar">Criar conta</button>
+                <button type="button" class="entrar">Já tenho conta</button>
+            </div>
+
+            <form class="form-cadastro" hidden>
+                <input type="text" name="nome" placeholder="Nome" required>
+                <input type="email" name="email" placeholder="E-mail" required>
+                <input type="tel" name="numero" placeholder="Número" required>
+                <input type="text" name="localizacao" placeholder="Localização" required>
+
+                <button type="submit" class="criar">Cadastrar</button>
+                <button type="button" class="voltar-login">Voltar</button>
+            </form>
         </div>
 
     </div>

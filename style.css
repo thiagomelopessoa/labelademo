@@ -995,3 +995,50 @@ body.pagina-login {
         min-height: 220px;
     }
 }
+
+.login-box .tela-inicial,
+.login-box .form-cadastro {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.login-box .form-cadastro[hidden] {
+    display: none;
+}
+
+.login-box .form-cadastro input {
+    width: 100%;
+    max-width: 240px;
+    padding: 11px 16px;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(114, 83, 148, 0.35);
+    background-color: rgba(255, 255, 255, 0.75);
+    color: #3d2459;
+    font-family: inherit;
+    font-size: 0.88rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.login-box .form-cadastro input:focus {
+    border-color: #8f6bb3;
+    background-color: #ffffff;
+}
+
+.login-box .form-cadastro .criar {
+    margin-top: 6px;
+}
+
+.login-box .voltar-login {
+    margin-top: 10px;
+    background: none;
+    border: none;
+    color: #5d4378;
+    font-size: 0.82rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
