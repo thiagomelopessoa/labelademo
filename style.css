@@ -404,7 +404,7 @@ body {
     }
 }
 
- .whatsapp-float {
+.whatsapp-float {
     position: fixed;
     bottom: 20px;
     right: 20px;
@@ -416,17 +416,18 @@ body {
     font-weight: bold;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     z-index: 9999;
-  }
-  .wpp img {
+}
+
+.wpp img {
     width: 30px;
     height: 30px;
-  }
+}
 
-   .whatsapp-float:hover {
+.whatsapp-float:hover {
     background-color: #1ebe5d;
-  }
+}
 
-  .whatsapp-float {
+.whatsapp-float {
     z-index: 9999;
     opacity: 0;               /* começa invisível */
     pointer-events: none;     /* e não dá para clicar enquanto invisível */
@@ -438,69 +439,69 @@ body {
     pointer-events: auto;
 }
 
-  .categorias {
+.categorias {
     margin-top: 30px;
-  }
+}
 
-  .categorias-lista {
+.categorias-lista {
     display: flex;
     gap: 6px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-  }
+}
 
-  .categorias-lista::-webkit-scrollbar {
+.categorias-lista::-webkit-scrollbar {
     display: none;
-  }
+}
 
-  .categoria {
+.categoria {
     position: relative;
     flex: 0 0 calc((100% - 24px) / 5);
     aspect-ratio: 3 / 5;
     scroll-snap-align: start;
     overflow: hidden;
     text-decoration: none;
-  }
+}
 
-  .categoria img {
+.categoria img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-  }
+}
 
-  .categoria::after {
+.categoria::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 45%);
-  }
+}
 
-  .categoria-info {
+.categoria-info {
     position: absolute;
     left: 24px;
     bottom: 24px;
     z-index: 1;
     text-align: left;
     color: #fff;
-  }
+}
 
-  .categoria-info h3 {
+.categoria-info h3 {
     font-weight: 400;
     font-size: 1.6rem;
     letter-spacing: 0.08em;
     margin-bottom: 14px;
-  }
+}
 
-  .ver-mais {
+.ver-mais {
     display: inline-block;
     padding: 10px 22px;
     border: 1px solid #fff;
     font-size: 12px;
     letter-spacing: 0.1em;
     transition: background-color 0.3s, color 0.3s;
-  }
+}
 
 .categoria:hover .ver-mais {
     background: #fff;
@@ -877,25 +878,26 @@ body.sem-rolagem {
     transform: translateY(-150%);     /* sobe e sai da tela */
 }
 
-/* Fundo da tela inteira (só na página de login) */
+/* ---------- PÁGINA DE LOGIN ---------- */
 body.pagina-login {
     margin: 0;
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: linear-gradient(140deg, #ecd1c7, #fff, #e6beae);      /* Cor de fundo da tela */
+    background: linear-gradient(140deg, #ecd1c7, #fff, #e6beae);
     padding: 20px;
     box-sizing: border-box;
 }
 
-/* A box grande dividida ao meio */
+/* Tamanho estável para não crescer a cada passo do cadastro */
 .login-box {
     display: flex;
     width: 100%;
     max-width: 820px;
-    min-height: 460px;
-    background-color: #d3c5ecfb;   /* Sua cor de fundo na box */
+    height: 540px;
+    max-height: 92vh;
+    background-color: #d3c5ecfb;
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.171);
@@ -904,18 +906,21 @@ body.pagina-login {
 /* Área do login (50% da largura) */
 .login-box .login {
     flex: 1;
+    height: 100%;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;   /* Sobe a logo e os botões para cima */
+    justify-content: center;
     align-items: center;
-    padding: 50px 32px 36px;
+    padding: 28px 24px;
 }
 
-/* Logo mais acima e com espaço antes dos botões */
+/* Logo mais acima e com espaço antes dos botões/campos */
 .login-box .login-logo {
-    width: 180px;
+    width: 124px;
     height: auto;
-    margin-bottom: 34px;
+    margin-bottom: 18px;
+    flex-shrink: 0;
     filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
 }
 
@@ -924,9 +929,9 @@ body.pagina-login {
 .login-box .entrar {
     width: 100%;
     max-width: 240px;
-    padding: 13px 20px;
+    padding: 12px 18px;
     border-radius: 30px;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 600;
     letter-spacing: 0.8px;
     text-transform: uppercase;
@@ -976,69 +981,343 @@ body.pagina-login {
     display: block;
 }
 
-/* Responsivo no celular */
-@media (max-width: 700px) {
-    .login-box {
-        flex-direction: column-reverse; /* Login fica em cima e a imagem embaixo */
-        max-width: 380px;
-    }
-
-    .login-box .login {
-        padding: 32px 24px;
-    }
-
-    .login-box .login-logo {
-        margin-bottom: 28px;
-    }
-
-    .login-box .login-imagem {
-        min-height: 220px;
-    }
-}
-
+/* Containers internos das etapas */
 .login-box .tela-inicial,
-.login-box .form-cadastro {
+.login-box .form-cadastro,
+.login-box .etapa-dados,
+.login-box .etapa-localizacao,
+.login-box .confirmacao-cadastro {
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
 }
 
-.login-box .form-cadastro[hidden] {
-    display: none;
+.login-box .tela-inicial {
+    gap: 14px;
 }
 
-.login-box .form-cadastro input {
+.login-box .tela-inicial .criar,
+.login-box .tela-inicial .entrar {
+    max-width: 240px;
+    margin-top: 0;
+    white-space: nowrap;
+}
+
+/* Prioridade total do atributo hidden */
+.login-box [hidden] {
+    display: none !important;
+}
+
+/* Inputs e selects em formato pílula com espaçamento consistente */
+.login-box .form-cadastro input,
+.login-box .form-cadastro select {
     width: 100%;
     max-width: 240px;
-    padding: 11px 16px;
-    margin-bottom: 10px;
-    border-radius: 20px;
+    padding: 9px 15px;
+    margin-bottom: 8px;
+    border-radius: 30px;
     border: 1.5px solid rgba(114, 83, 148, 0.35);
-    background-color: rgba(255, 255, 255, 0.75);
+    background-color: rgba(255, 255, 255, 0.85);
     color: #3d2459;
     font-family: inherit;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     outline: none;
     box-sizing: border-box;
     transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.login-box .form-cadastro input:focus {
+/* Fonte limpa para números na caixa de telefone */
+.login-box .form-cadastro input[name="numero"] {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    letter-spacing: 0.4px;
+}
+
+.login-box .form-cadastro select:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+}
+
+.login-box .form-cadastro input:focus,
+.login-box .form-cadastro select:focus {
     border-color: #8f6bb3;
     background-color: #ffffff;
 }
 
-.login-box .form-cadastro .criar {
-    margin-top: 6px;
+.login-box .form-cadastro .campo-erro {
+    border-color: #d63a5b !important;
+    background-color: #fff5f7 !important;
 }
 
-.login-box .voltar-login {
-    margin-top: 10px;
+.login-box .erro-cadastro {
+    width: 100%;
+    max-width: 240px;
+    min-height: 16px;
+    margin: 4px 0 6px;
+    font-size: 0.78rem;
+    color: #b91c3c;
+    text-align: center;
+}
+
+.login-box .form-cadastro .criar {
+    margin-top: 4px;
+}
+
+.login-box .voltar-login,
+.login-box .voltar-dados {
+    margin-top: 8px;
     background: none;
     border: none;
     color: #5d4378;
     font-size: 0.82rem;
     text-decoration: underline;
     cursor: pointer;
+}
+
+/* Confirmação final */
+.login-box .confirmacao-titulo {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #3d2459;
+    margin-bottom: 6px;
+}
+
+.login-box .confirmacao-resumo {
+    font-size: 0.82rem;
+    color: #5d4378;
+    text-align: center;
+    line-height: 1.4;
+    margin-bottom: 12px;
+    max-width: 240px;
+}
+
+/* Responsivo no celular: botões lado a lado e box sem esticar */
+/* Responsivo no celular: botões lado a lado e box compacta */
+@media (max-width: 700px) {
+    .login-box {
+        flex-direction: column-reverse; /* Login em cima e imagem embaixo */
+        max-width: 360px;
+        height: 540px;
+        max-height: 88vh;
+    }
+
+    .login-box .login {
+        flex: none;
+        height: 290px;
+        justify-content: flex-start;
+        padding: 22px 14px 18px;
+    }
+
+    .login-box .login-logo {
+        width: 135px;
+        margin-bottom: 18px;
+    }
+
+    .login-box .tela-inicial {
+        flex-direction: row;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .login-box .tela-inicial .criar,
+    .login-box .tela-inicial .entrar {
+        flex: 1;
+        max-width: 158px;
+        padding: 11px 8px;
+        font-size: 0.72rem;
+        letter-spacing: 0.4px;
+    }
+
+    .login-box .login-imagem {
+        flex: 1;
+        min-height: 0;
+    }
+}
+
+/* Formulário Já tenho conta */
+.login-box .form-entrar {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.login-box .form-entrar input {
+    width: 100%;
+    max-width: 240px;
+    padding: 9px 15px;
+    margin-bottom: 8px;
+    border-radius: 30px;
+    border: 1.5px solid rgba(114, 83, 148, 0.35);
+    background-color: rgba(255, 255, 255, 0.85);
+    color: #3d2459;
+    font-family: inherit;
+    font-size: 0.86rem;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.login-box .form-entrar input[name="numero_login"] {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.login-box .voltar-login-entrar {
+    margin-top: 8px;
+    background: none;
+    border: none;
+    color: #5d4378;
+    font-size: 0.82rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.login-box .erro-entrar {
+    width: 100%;
+    max-width: 240px;
+    min-height: 16px;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #b91c3c;
+    text-align: center;
+}
+
+/* ---------- TELA FLUTUANTE DE PERFIL ---------- */
+.perfil-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 14, 36, 0.55);
+    backdrop-filter: blur(3px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    z-index: 10005;
+}
+
+.perfil-overlay.aberto {
+    display: flex;
+}
+
+.perfil-modal {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    background: linear-gradient(165deg, #ffffff 0%, #f5effc 100%);
+    border: 1.5px solid rgba(143, 107, 179, 0.35);
+    border-radius: 22px;
+    padding: 26px 24px 22px;
+    box-shadow: 0 18px 40px rgba(34, 18, 52, 0.28);
+    color: #3d2459;
+    animation: surgirModal 0.22s ease;
+}
+
+@keyframes surgirModal {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.perfil-fechar {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    color: #6f548c;
+    cursor: pointer;
+}
+
+.perfil-topo {
+    text-align: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(143, 107, 179, 0.22);
+}
+
+.perfil-topo h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #3d2459;
+}
+
+.perfil-topo span {
+    font-size: 0.78rem;
+    color: #7c58a1;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.perfil-dados {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.88rem;
+}
+
+.perfil-linha {
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(143, 107, 179, 0.2);
+    border-radius: 12px;
+    padding: 9px 12px;
+}
+
+.perfil-linha strong {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #7c58a1;
+    margin-bottom: 2px;
+}
+
+.perfil-linha p {
+    margin: 0;
+    color: #2f1b46;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    word-break: break-word;
+}
+
+.perfil-resumo-itens {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.perfil-badge {
+    flex: 1;
+    text-align: center;
+    background: #ede4f8;
+    border-radius: 12px;
+    padding: 8px;
+    font-size: 0.8rem;
+    color: #3d2459;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.perfil-sair {
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px;
+    border-radius: 30px;
+    border: 1.5px solid #d63a5b;
+    background: transparent;
+    color: #d63a5b;
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.perfil-sair:hover {
+    background: #d63a5b;
+    color: #ffffff;
 }

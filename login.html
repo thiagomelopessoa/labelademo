@@ -23,15 +23,58 @@
                 <button type="button" class="entrar">Já tenho conta</button>
             </div>
 
-            <form class="form-cadastro" hidden>
-                <input type="text" name="nome" placeholder="Nome" required>
-                <input type="email" name="email" placeholder="E-mail" required>
-                <input type="tel" name="numero" placeholder="Número" required>
-                <input type="text" name="localizacao" placeholder="Localização" required>
+            <form class="form-cadastro" hidden novalidate>
+                <!-- Etapa 1: Dados pessoais -->
+                <div class="etapa-dados">
+                    <input type="text" name="nome" placeholder="Nome">
+                    <input type="email" name="email" placeholder="E-mail">
+                    <input type="tel" name="numero" placeholder="(00) 00000-0000" maxlength="15">
 
-                <button type="submit" class="criar">Cadastrar</button>
-                <button type="button" class="voltar-login">Voltar</button>
+                    <button type="button" class="criar btn-confirmar-dados">Confirmar</button>
+                    <button type="button" class="voltar-login">Voltar</button>
+                </div>
+
+                <!-- Etapa 2: Localização -->
+                <div class="etapa-localizacao" hidden>
+                    <select name="estado" id="estado-cadastro">
+                        <option value="">Estado</option>
+                    </select>
+
+                    <select name="cidade" id="cidade-cadastro" disabled>
+                        <option value="">Cidade</option>
+                    </select>
+
+                    <input type="text" name="bairro" id="bairro-cadastro" placeholder="Bairro">
+                    <input type="text" name="rua" placeholder="Rua">
+                    <input type="text" name="numero_casa" placeholder="Nº">
+                    <input type="text" name="ponto_referencia" placeholder="Ponto de referência">
+
+                    <button type="submit" class="criar">Cadastrar</button>
+                    <button type="button" class="voltar-dados">Voltar</button>
+                </div>
+
+                <!-- Confirmação final -->
+                <div class="confirmacao-cadastro" hidden>
+                    <p class="confirmacao-titulo">Cadastro confirmado!</p>
+                    <p class="confirmacao-resumo"></p>
+                    <button type="button" class="criar btn-ir-loja">Ir para a loja</button>
+                </div>
+
+                <p class="erro-cadastro" aria-live="polite"></p>
             </form>
+
+                <p class="erro-cadastro" aria-live="polite"></p>
+            </form>
+
+            <form class="form-entrar" hidden novalidate>
+                <input type="email" name="email_login" placeholder="Seu e-mail cadastrado">
+                <input type="tel" name="numero_login" placeholder="(00) 00000-0000" maxlength="15">
+
+                <button type="submit" class="criar">Entrar</button>
+                <button type="button" class="voltar-login-entrar">Voltar</button>
+                <p class="erro-entrar" aria-live="polite"></p>
+            </form>
+
         </div>
 
     </div>
