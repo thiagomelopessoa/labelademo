@@ -302,3 +302,11 @@ if (tituloCategoria && termoBusca) {
         document.querySelector('.produtos').after(aviso);
     }
 }
+
+const btnConta = document.querySelector('button[aria-label="Minha conta"]');
+
+if (btnConta) {
+    btnConta.addEventListener("click", () => {
+        window.location.href = "login.html";
+    });
+}
