@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA BELA MORENA</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- MENU -->
+    <header id="menu" class="fixo">
+        <div class="menu-esquerda">
+            <button type="button" class="hamburguer" id="botao-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-links">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="menu-links" id="menu-links" aria-label="Menu principal">
+                <a href="index.html#moda">Moda</a>
+                <a href="index.html#localizacao">Localização</a>
+                <a href="index.html#contato">Contato</a>
+            </nav>
+        </div>
+
+        <a href="index.html" class="logo" aria-label="La Bela - início">
+            <img src="imagens/logo850.png" alt="Logo La Bela">
+        </a>
+
+        <div class="menu-icones">
+            <button type="button" id="botao-busca" aria-label="Busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><line x1="14.5" y1="14.5" x2="21" y2="21"/></svg>
+            </button>
+            <button type="button" aria-label="Minha conta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+            </button>
+            <button type="button" id="botao-favoritos" aria-label="Favoritos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>
+                <span class="contador" id="contador-favoritos">0</span>
+            </button>
+            <button type="button" aria-label="Carrinho">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l3 11h11l2-8H7"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="18" cy="19.5" r="1.3"/></svg>
+                <span class="contador" id="contador-carrinho">0</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="wpp">
+        <a href="https://wa.me" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp" class="whatsapp-float"><img src="imagens/wpp.png" alt="wpp"></a>
+    </section>
+
+    <section class="secao" id="pagina-produto">
+        <a href="index.html#moda" class="voltar" id="voltar-produto">Voltar</a>
+
+        <p class="produto-nao-encontrado" id="produto-nao-encontrado" hidden>Peça não encontrada.</p>
+
+        <div class="detalhe" id="detalhe" hidden>
+
+            <!-- FOTOS -->
+            <div class="detalhe-fotos">
+                <img id="detalhe-foto" class="detalhe-foto-principal" src="" alt="">
+                <div class="detalhe-miniaturas" id="detalhe-miniaturas"></div>
+            </div>
+
+            <!-- INFORMAÇÕES -->
+            <div class="detalhe-info">
+                <h1 id="detalhe-nome"></h1>
+                <p class="detalhe-preco" id="detalhe-preco"></p>
+                <p class="detalhe-descricao" id="detalhe-descricao"></p>
+
+                <div class="opcao-grupo" id="grupo-cores" hidden>
+                    <p class="opcao-titulo">Cor: <strong id="cor-escolhida">escolha</strong></p>
+                    <div class="opcao-lista" id="lista-cores"></div>
+                </div>
+
+                <div class="opcao-grupo" id="grupo-tamanhos" hidden>
+                    <p class="opcao-titulo">Tamanho: <strong id="tamanho-escolhido">escolha</strong></p>
+                    <div class="opcao-lista" id="lista-tamanhos"></div>
+                </div>
+
+                <p class="checkout-erro" id="erro-produto" aria-live="polite"></p>
+
+                <div class="detalhe-botoes">
+                    <button type="button" class="btn-confirmar-pagamento" id="comprar-agora-produto">Comprar agora</button>
+                    <button type="button" class="btn-add-produto" id="add-carrinho-produto">Adicionar ao carrinho</button>
+                    <button type="button" class="btn-fav-produto" id="favoritar-produto">♡ Favoritar</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer></footer>
+
+    <div class="busca" id="busca">
+        <form class="busca-form" id="form-busca">
+            <input type="search" id="campo-busca" placeholder="Buscar peças pelo nome" autocomplete="off">
+            <button type="submit" class="busca-enviar">Buscar</button>
+            <button type="button" class="busca-fechar" id="fechar-busca" aria-label="Fechar">×</button>
+        </form>
+    </div>
+
+    <div class="painel-fundo" id="painel-fundo"></div>
+
+    <aside class="painel" id="painel-favoritos" aria-label="Favoritos">
+        <div class="painel-topo">
+            <h2>Favoritos</h2>
+            <button type="button" class="painel-fechar" id="fechar-favoritos" aria-label="Fechar">×</button>
+        </div>
+        <div class="painel-lista" id="lista-favoritos"></div>
+    </aside>
+
+    <script src="produtos.js"></script>
+    <script src="js.js"></script>
+    <script src="produto.js"></script>
+</body>
+</html>

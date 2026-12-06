@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrinho - LA BELA MORENA</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- MENU -->
+    <header id="menu" class="fixo">
+        <div class="menu-esquerda">
+            <button type="button" class="hamburguer" id="botao-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-links">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="menu-links" id="menu-links" aria-label="Menu principal">
+                <a href="index.html#moda">Moda</a>
+                <a href="index.html#localizacao">Localização</a>
+                <a href="index.html#contato">Contato</a>
+            </nav>
+        </div>
+
+        <a href="index.html" class="logo" aria-label="La Bela - início">
+            <img src="imagens/logo850.png" alt="Logo La Bela">
+        </a>
+
+        <div class="menu-icones">
+            <button type="button" id="botao-busca" aria-label="Busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><line x1="14.5" y1="14.5" x2="21" y2="21"/></svg>
+            </button>
+            <button type="button" aria-label="Minha conta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+            </button>
+            <button type="button" id="botao-favoritos" aria-label="Favoritos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>
+                <span class="contador" id="contador-favoritos">0</span>
+            </button>
+            <button type="button" aria-label="Carrinho">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l3 11h11l2-8H7"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="18" cy="19.5" r="1.3"/></svg>
+                <span class="contador" id="contador-carrinho">0</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="secao" id="pagina-carrinho">
+        <a href="index.html#moda" class="voltar">Voltar às compras</a>
+        <h2>FINALIZAR COMPRA</h2>
+
+        <div class="checkout">
+
+            <!-- 1. ENDEREÇO (vem do cadastro/login) -->
+            <div class="checkout-bloco" id="bloco-endereco">
+                <h3>Endereço de entrega</h3>
+                <div id="endereco-conteudo"></div>
+            </div>
+
+            <!-- 2. ITENS -->
+            <div class="checkout-bloco">
+                <h3>Itens</h3>
+                <div id="itens-checkout"></div>
+                <div class="checkout-total"><span>Total</span><strong id="total-checkout">R$ 0,00</strong></div>
+            </div>
+
+            <!-- 3. PAGAMENTO -->
+            <div class="checkout-bloco" id="bloco-pagamento">
+                <h3>Forma de pagamento</h3>
+
+                <div class="pagamentos">
+                    <label class="pagamento-opcao">
+                        <input type="radio" name="pagamento" value="cartao">
+                        <span>Cartão</span>
+                    </label>
+                    <label class="pagamento-opcao">
+                        <input type="radio" name="pagamento" value="dinheiro">
+                        <span>Dinheiro</span>
+                    </label>
+                    <label class="pagamento-opcao">
+                        <input type="radio" name="pagamento" value="pix">
+                        <span>Pix</span>
+                    </label>
+                </div>
+
+                <div class="troco" id="campo-troco" hidden>
+                    <input type="text" id="troco" inputmode="decimal" placeholder="Troco para quanto? (opcional)">
+                </div>
+
+                <p class="checkout-erro" id="erro-checkout" aria-live="polite"></p>
+                <button type="button" class="btn-confirmar-pagamento" id="confirmar-pagamento">Confirmar pagamento</button>
+            </div>
+
+            <!-- PIX: QR code + chave -->
+            <div class="checkout-bloco" id="bloco-pix" hidden>
+                <h3>Pague com Pix</h3>
+                <p class="pix-valor">Valor: <strong id="pix-valor"></strong></p>
+                <div class="pix-qr" id="pix-qr"></div>
+
+                <p class="pix-rotulo">Chave Pix</p>
+                <div class="pix-chave">
+                    <code id="pix-chave-texto"></code>
+                    <button type="button" id="copiar-chave">Copiar</button>
+                </div>
+
+                <button type="button" class="pix-copia-cola" id="copiar-codigo">Copiar código Pix (copia e cola)</button>
+
+                <a class="btn-confirmar-pagamento pix-enviar" id="pix-enviar" target="_blank" rel="noopener noreferrer">Já paguei, enviar pedido no WhatsApp</a>
+            </div>
+
+            <!-- Pedido enviado -->
+            <div class="checkout-bloco" id="bloco-sucesso" hidden>
+                <h3>Pedido enviado!</h3>
+                <p>Seu pedido foi encaminhado para o WhatsApp da loja. Em instantes retornamos por lá.</p>
+                <a class="btn-comprar" href="index.html">Voltar à loja</a>
+            </div>
+
+        </div>
+    </section>
+
+    <footer></footer>
+
+    <div class="busca" id="busca">
+        <form class="busca-form" id="form-busca">
+            <input type="search" id="campo-busca" placeholder="Buscar peças pelo nome" autocomplete="off">
+            <button type="submit" class="busca-enviar">Buscar</button>
+            <button type="button" class="busca-fechar" id="fechar-busca" aria-label="Fechar">×</button>
+        </form>
+    </div>
+
+    <div class="painel-fundo" id="painel-fundo"></div>
+
+    <aside class="painel" id="painel-favoritos" aria-label="Favoritos">
+        <div class="painel-topo">
+            <h2>Favoritos</h2>
+            <button type="button" class="painel-fechar" id="fechar-favoritos" aria-label="Fechar">×</button>
+        </div>
+        <div class="painel-lista" id="lista-favoritos"></div>
+    </aside>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="js.js"></script>
+    <script src="carrinho.js"></script>
+</body>
+</html>

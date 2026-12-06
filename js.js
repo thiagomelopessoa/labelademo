@@ -102,6 +102,64 @@ function chavePerfil(base) {
 const contador = document.getElementById("contador-carrinho");
 let carrinho = JSON.parse(localStorage.getItem(chavePerfil("carrinho"))) || [];
 
+/* "R$49,99" -> 49.99 */
+function precoParaNumero(texto) {
+    const n = parseFloat(String(texto || "").replace(/[^\d,]/g, "").replace(",", "."));
+    return isNaN(n) ? 0 : n;
+}
+
+/* 49.99 -> "R$ 49,99" */
+function formatarReais(valor) {
+    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function totalDoCarrinho(lista) {
+    return lista.reduce((soma, item) => soma + precoParaNumero(item.preco) * (item.quantidade || 1), 0);
+}
+
+/* identifica uma peça + cor + tamanho (mesma peça em cor/tamanho diferente = item diferente) */
+function chaveDe(item) {
+    return [item.nome, item.cor || "", item.tamanho || ""].join("|");
+}
+
+/* "Cor: Preto · Tam: M" */
+function textoOpcoes(item) {
+    const partes = [];
+    if (item.cor) partes.push("Cor: " + item.cor);
+    if (item.tamanho) partes.push("Tam: " + item.tamanho);
+    return partes.join(" · ");
+}
+
+/* procura a peça no catálogo (produtos.js) pelo nome */
+function acharProduto(nome) {
+    if (typeof CATALOGO === "undefined") return null;
+    return CATALOGO.find((p) => p.nome === String(nome).trim()) || null;
+}
+
+function temOpcoes(produto) {
+    return !!produto && ((produto.cores && produto.cores.length > 0) || (produto.tamanhos && produto.tamanhos.length > 0));
+}
+
+/* link para a página da peça, já com a cor e o tamanho salvos */
+function linkProduto(item) {
+    const produto = item.id ? { id: item.id } : acharProduto(item.nome);
+    if (!produto) return null;
+    const q = new URLSearchParams({ id: produto.id });
+    if (item.cor) q.set("cor", item.cor);
+    if (item.tamanho) q.set("tamanho", item.tamanho);
+    return "produto.html?" + q.toString();
+}
+
+function adicionarAoCarrinho(item) {
+    const existente = carrinho.find((i) => chaveDe(i) === chaveDe(item));
+    if (existente) {
+        existente.quantidade = (existente.quantidade || 1) + (item.quantidade || 1);
+    } else {
+        carrinho.push({ ...item, quantidade: item.quantidade || 1 });
+    }
+    atualizarCarrinho();
+}
+
 function atualizarCarrinho() {
     localStorage.setItem(chavePerfil("carrinho"), JSON.stringify(carrinho));
     const totalItens = carrinho.reduce((soma, item) => soma + (item.quantidade || 1), 0);
@@ -110,27 +168,67 @@ function atualizarCarrinho() {
         contador.textContent = totalItens;
         contador.classList.toggle("visivel", totalItens > 0);
     }
+
+    desenharPainelCarrinho();
 }
 
-document.querySelectorAll(".btn-carrinho").forEach((botao) => {
-    botao.addEventListener("click", () => {
-        const produto = botao.closest(".produto");
-        const nome = produto ? produto.querySelector("h3")?.textContent.trim() : "Peça";
-        const preco = produto ? produto.querySelector(".preco")?.textContent.trim() : "";
-        const foto = produto ? produto.querySelector("img")?.getAttribute("src") : "";
+/* dados de um card de produto */
+function dadosDoCard(produto) {
+    const nome = produto.querySelector("h3").textContent.trim();
+    const preco = produto.querySelector(".preco").textContent.trim();
+    const foto = produto.querySelector("img").getAttribute("src");
+    const catalogo = acharProduto(nome);
+    return { nome, preco, foto, catalogo, id: catalogo ? catalogo.id : "" };
+}
 
-        const existente = carrinho.find((item) => item.nome === nome);
-        if (existente) {
-            existente.quantidade = (existente.quantidade || 1) + 1;
-        } else {
-            carrinho.push({ nome, preco, foto, quantidade: 1 });
-        }
+/* clicar no card abre a página completa da peça */
+document.querySelectorAll(".produto").forEach((produto) => {
+    const { catalogo } = dadosDoCard(produto);
+    if (!catalogo) return;
 
-        atualizarCarrinho();
+    produto.classList.add("clicavel");
+    produto.addEventListener("click", (e) => {
+        if (e.target.closest("button, a")) return;   // botões do card têm a própria função
+        window.location.href = "produto.html?id=" + encodeURIComponent(catalogo.id);
     });
 });
 
-atualizarCarrinho();
+/* adicionar ao carrinho (se a peça tem cor/tamanho, a escolha é feita na página da peça) */
+document.querySelectorAll(".btn-carrinho").forEach((botao) => {
+    botao.addEventListener("click", () => {
+        const produto = botao.closest(".produto");
+        const dados = dadosDoCard(produto);
+
+        if (temOpcoes(dados.catalogo)) {
+            window.location.href = "produto.html?id=" + encodeURIComponent(dados.id);
+            return;
+        }
+
+        adicionarAoCarrinho({ id: dados.id, nome: dados.nome, preco: dados.preco, foto: dados.foto, quantidade: 1 });
+
+        const textoOriginal = "Adicionar carrinho";
+        botao.textContent = "Adicionado ✓";
+        setTimeout(() => { botao.textContent = textoOriginal; }, 1200);
+    });
+});
+
+/* botão "Comprar" do card: compra só aquela peça (ou abre a página da peça para escolher cor/tamanho) */
+document.querySelectorAll(".produto .btn-comprar").forEach((link) => {
+    link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const dados = dadosDoCard(link.closest(".produto"));
+
+        if (temOpcoes(dados.catalogo)) {
+            window.location.href = "produto.html?id=" + encodeURIComponent(dados.id);
+            return;
+        }
+
+        sessionStorage.setItem("compraDireta", JSON.stringify([
+            { id: dados.id, nome: dados.nome, preco: dados.preco, foto: dados.foto, quantidade: 1 }
+        ]));
+        window.location.href = "carrinho.html?direto=1";
+    });
+});
 
 /* ---------- FILTRO DE CATEGORIA ---------- */
 const tipo = new URLSearchParams(window.location.search).get("tipo");
@@ -216,6 +314,24 @@ function desenharFavoritos() {
         preco.textContent = item.preco;
         info.append(nome, preco);
 
+        const opcoes = textoOpcoes(item);
+        if (opcoes) {
+            const linhaOpcoes = document.createElement("p");
+            linhaOpcoes.className = "item-opcoes";
+            linhaOpcoes.textContent = opcoes;
+            info.append(linhaOpcoes);
+        }
+
+        // clicar na foto ou no nome abre a peça com a cor e o tamanho salvos
+        const destino = linkProduto(item);
+        if (destino) {
+            info.classList.add("clicavel");
+            foto.classList.add("clicavel");
+            const abrirPeca = () => { window.location.href = destino; };
+            info.addEventListener("click", abrirPeca);
+            foto.addEventListener("click", abrirPeca);
+        }
+
         const remover = document.createElement("button");
         remover.type = "button";
         remover.className = "item-remover";
@@ -250,6 +366,7 @@ function atualizarFavoritos() {
     localStorage.setItem(chavePerfil("favoritos"), JSON.stringify(favoritos));
     desenharFavoritos();
     sincronizarCoracoes();
+    if (typeof window.aoMudarFavoritos === "function") window.aoMudarFavoritos();   // página da peça
 }
 
 function removerFavorito(nome) {
@@ -263,11 +380,12 @@ document.querySelectorAll(".btn-favorito").forEach((botao) => {
         const nome = produto.querySelector("h3").textContent.trim();
         const preco = produto.querySelector(".preco").textContent.trim();
         const foto = produto.querySelector("img").getAttribute("src");
+        const catalogo = acharProduto(nome);
 
         const posicao = favoritos.findIndex((f) => f.nome === nome);
 
         if (posicao === -1) {
-            favoritos.push({ nome, preco, foto });
+            favoritos.push({ id: catalogo ? catalogo.id : "", nome, preco, foto });
         } else {
             favoritos.splice(posicao, 1);
         }
@@ -302,6 +420,152 @@ document.addEventListener("keydown", (e) => {
 });
 
 atualizarFavoritos();
+
+/* ---------- CARRINHO: painel lateral (abre ao clicar no ícone) ---------- */
+const botaoCarrinho = document.querySelector('button[aria-label="Carrinho"]');
+let painelCarrinho = null;
+let listaCarrinho = null;
+let totalCarrinhoEl = null;
+let botaoComprarAgora = null;
+
+function criarPainelCarrinho() {
+    painelCarrinho = document.createElement("aside");
+    painelCarrinho.className = "painel";
+    painelCarrinho.id = "painel-carrinho";
+    painelCarrinho.setAttribute("aria-label", "Carrinho");
+    painelCarrinho.innerHTML = `
+        <div class="painel-topo">
+            <h2>Carrinho</h2>
+            <button type="button" class="painel-fechar" id="fechar-carrinho" aria-label="Fechar">×</button>
+        </div>
+        <div class="painel-lista" id="lista-carrinho"></div>
+        <div class="painel-rodape">
+            <div class="painel-total"><span>Total</span><strong id="total-carrinho">R$ 0,00</strong></div>
+            <button type="button" class="btn-comprar-agora" id="comprar-agora">Comprar agora</button>
+        </div>
+    `;
+    document.body.appendChild(painelCarrinho);
+
+    listaCarrinho = document.getElementById("lista-carrinho");
+    totalCarrinhoEl = document.getElementById("total-carrinho");
+    botaoComprarAgora = document.getElementById("comprar-agora");
+
+    document.getElementById("fechar-carrinho").addEventListener("click", fecharCarrinho);
+
+    botaoComprarAgora.addEventListener("click", () => {
+        if (carrinho.length === 0) return;
+        sessionStorage.removeItem("compraDireta");   // compra do carrinho inteiro
+        window.location.href = "carrinho.html";
+    });
+}
+
+function mudarQuantidade(chave, delta) {
+    const item = carrinho.find((i) => chaveDe(i) === chave);
+    if (!item) return;
+    item.quantidade = (item.quantidade || 1) + delta;
+    if (item.quantidade <= 0) {
+        carrinho.splice(carrinho.indexOf(item), 1);
+    }
+    atualizarCarrinho();
+}
+
+function removerDoCarrinho(chave) {
+    const posicao = carrinho.findIndex((i) => chaveDe(i) === chave);
+    if (posicao >= 0) carrinho.splice(posicao, 1);
+    atualizarCarrinho();
+}
+
+function desenharPainelCarrinho() {
+    if (!listaCarrinho) return;
+    listaCarrinho.innerHTML = "";
+
+    if (carrinho.length === 0) {
+        listaCarrinho.innerHTML = '<p class="painel-vazio">Seu carrinho está vazio.</p>';
+    }
+
+    carrinho.forEach((item) => {
+        const linha = document.createElement("div");
+        linha.className = "item-painel";
+
+        const foto = document.createElement("img");
+        foto.src = item.foto;
+        foto.alt = item.nome;
+
+        const info = document.createElement("div");
+        info.className = "item-info";
+        const nome = document.createElement("h3");
+        nome.textContent = item.nome;
+        const preco = document.createElement("p");
+        preco.textContent = item.preco;
+
+        const qtd = document.createElement("div");
+        qtd.className = "qtd";
+        const menos = document.createElement("button");
+        menos.type = "button";
+        menos.textContent = "−";
+        menos.setAttribute("aria-label", "Diminuir quantidade");
+        menos.addEventListener("click", () => mudarQuantidade(chaveDe(item), -1));
+        const numero = document.createElement("span");
+        numero.textContent = item.quantidade || 1;
+        const mais = document.createElement("button");
+        mais.type = "button";
+        mais.textContent = "+";
+        mais.setAttribute("aria-label", "Aumentar quantidade");
+        mais.addEventListener("click", () => mudarQuantidade(chaveDe(item), 1));
+        qtd.append(menos, numero, mais);
+
+        info.append(nome, preco);
+
+        const opcoes = textoOpcoes(item);
+        if (opcoes) {
+            const linhaOpcoes = document.createElement("p");
+            linhaOpcoes.className = "item-opcoes";
+            linhaOpcoes.textContent = opcoes;
+            info.append(linhaOpcoes);
+        }
+
+        info.append(qtd);
+
+        const remover = document.createElement("button");
+        remover.type = "button";
+        remover.className = "item-remover";
+        remover.setAttribute("aria-label", "Remover do carrinho");
+        remover.textContent = "×";
+        remover.addEventListener("click", () => removerDoCarrinho(chaveDe(item)));
+
+        linha.append(foto, info, remover);
+        listaCarrinho.appendChild(linha);
+    });
+
+    if (totalCarrinhoEl) totalCarrinhoEl.textContent = formatarReais(totalDoCarrinho(carrinho));
+    if (botaoComprarAgora) botaoComprarAgora.disabled = carrinho.length === 0;
+}
+
+function abrirCarrinho() {
+    if (!painelCarrinho || !painelFundo) return;
+    fecharFavoritos();
+    painelCarrinho.classList.add("aberto");
+    painelFundo.classList.add("aberto");
+    document.body.classList.add("sem-rolagem");
+}
+
+function fecharCarrinho() {
+    if (!painelCarrinho || !painelFundo) return;
+    painelCarrinho.classList.remove("aberto");
+    painelFundo.classList.remove("aberto");
+    document.body.classList.remove("sem-rolagem");
+}
+
+if (menu && painelFundo) {
+    criarPainelCarrinho();
+    if (botaoCarrinho) botaoCarrinho.addEventListener("click", abrirCarrinho);
+    painelFundo.addEventListener("click", fecharCarrinho);
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") fecharCarrinho();
+    });
+}
+
+atualizarCarrinho();
 
 /* ---------- PESQUISA ---------- */
 const barraBusca = document.getElementById("busca");
@@ -675,9 +939,32 @@ if (btnVoltarLoginEntrar && telaInicial && formEntrar) {
     });
 }
 
+/* se o cliente veio do carrinho (login.html?voltar=carrinho), volta para lá depois de entrar */
+const destinoAposLogin = new URLSearchParams(window.location.search).get("voltar") === "carrinho"
+    ? "carrinho.html"
+    : "index.html";
+
+/* o que foi colocado no carrinho antes de entrar passa para o carrinho da conta */
+function juntarCarrinhoVisitante() {
+    const doVisitante = JSON.parse(localStorage.getItem("carrinho_visitante")) || [];
+    if (doVisitante.length === 0) return;
+
+    const daConta = JSON.parse(localStorage.getItem(chavePerfil("carrinho"))) || [];
+    doVisitante.forEach((item) => {
+        const existente = daConta.find((i) => chaveDe(i) === chaveDe(item));
+        if (existente) {
+            existente.quantidade = (existente.quantidade || 1) + (item.quantidade || 1);
+        } else {
+            daConta.push(item);
+        }
+    });
+    localStorage.setItem(chavePerfil("carrinho"), JSON.stringify(daConta));
+    localStorage.removeItem("carrinho_visitante");
+}
+
 if (btnIrLoja) {
     btnIrLoja.addEventListener("click", () => {
-        window.location.href = "index.html";
+        window.location.href = destinoAposLogin;
     });
 }
 
@@ -702,7 +989,8 @@ if (formEntrar) {
         }
 
         salvarUsuarioLogado(encontrado);
-        window.location.href = "index.html";
+        juntarCarrinhoVisitante();
+        window.location.href = destinoAposLogin;
     });
 }
 
