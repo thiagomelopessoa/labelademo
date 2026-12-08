@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institucional - LA BELA MORENA</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- MENU -->
+    <header id="menu" class="fixo">
+        <div class="menu-esquerda">
+            <button type="button" class="hamburguer" id="botao-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-links">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="menu-links" id="menu-links" aria-label="Menu principal">
+                <a href="index.html#moda">Moda</a>
+                <a href="index.html#localizacao">Localização</a>
+                <a href="index.html#contato">Contato</a>
+            </nav>
+        </div>
+
+        <a href="index.html" class="logo" aria-label="La Bela - início">
+            <img src="imagens/logo850.png" alt="Logo La Bela">
+        </a>
+
+        <div class="menu-icones">
+            <button type="button" id="botao-busca" aria-label="Busca">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><line x1="14.5" y1="14.5" x2="21" y2="21"/></svg>
+            </button>
+            <button type="button" aria-label="Minha conta">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+            </button>
+            <button type="button" id="botao-favoritos" aria-label="Favoritos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>
+                <span class="contador" id="contador-favoritos">0</span>
+            </button>
+            <button type="button" aria-label="Carrinho">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l3 11h11l2-8H7"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="18" cy="19.5" r="1.3"/></svg>
+                <span class="contador" id="contador-carrinho">0</span>
+            </button>
+        </div>
+    </header>
+
+    <section class="wpp">
+        <a href="https://wa.me" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp" class="whatsapp-float"><img src="imagens/wpp.png" alt="wpp"></a>
+    </section>
+
+    <section class="secao" id="pagina-institucional">
+        <div class="inst">
+
+            <nav class="inst-menu" aria-label="Institucional">
+                <a href="#quem-somos">Quem nós somos</a>
+                <a href="#troca-devolucao">Troca e devolução</a>
+                <a href="#privacidade">Política de privacidade</a>
+                <a href="#entrega">Prazo de entrega</a>
+                <a href="#pagamento">Formas de pagamento</a>
+            </nav>
+
+            <div class="inst-conteudo">
+
+                <!-- QUEM NÓS SOMOS -->
+                <article class="inst-secao" id="quem-somos">
+                    <h1>Quem nós somos</h1>
+                    <p>A La Bela Morena é uma loja de moda feminina de Paudalho, em Pernambuco. Trabalhamos com conjuntos, cropped, blusas, calças e vestidos escolhidos para quem gosta de estar bonita e confortável, do dia a dia às ocasiões especiais.</p>
+                    <p>Nossa loja fica na <span data-loja="endereco"></span>. Para quem prefere comprar de casa, este site reúne as peças da loja: você escolhe o tamanho e a cor, monta o carrinho e finaliza o pedido pelo WhatsApp ou pelo Pix.</p>
+
+                    <h2>Como a gente trabalha</h2>
+                    <ul>
+                        <li>Atendimento próximo e direto pelo WhatsApp, do primeiro contato até a entrega.</li>
+                        <li>Peças fotografadas e descritas com tamanhos e cores disponíveis.</li>
+                        <li>Troca e devolução com regras claras, que você encontra neste mesmo espaço.</li>
+                    </ul>
+
+                    <a class="btn-comprar" href="https://wa.me" target="_blank" rel="noopener noreferrer" data-whatsapp="Olá! Vim pelo site da La Bela Morena.">Falar com a loja</a>
+                </article>
+
+                <!-- TROCA E DEVOLUÇÃO -->
+                <article class="inst-secao" id="troca-devolucao" hidden>
+                    <h1>Troca e devolução</h1>
+                    <p>Queremos que você fique feliz com a sua compra. Se algo não deu certo, veja abaixo como resolver.</p>
+
+                    <h2>Troca por tamanho ou modelo</h2>
+                    <p>Você pode solicitar a troca em até <strong>7 dias corridos</strong> após receber a peça. Ela deve estar sem uso, sem lavagem, com a etiqueta e na embalagem original. A troca depende da disponibilidade da peça em estoque.</p>
+
+                    <h2>Direito de arrependimento</h2>
+                    <p>Nas compras feitas pelo site ou pelo WhatsApp, você pode desistir da compra em até <strong>7 dias corridos</strong> após o recebimento, conforme o Código de Defesa do Consumidor (art. 49). Nesse caso, devolvemos o valor pago.</p>
+
+                    <h2>Peça com defeito</h2>
+                    <p>Se a peça chegou com defeito de fabricação, avise em até <strong>30 dias</strong> após o recebimento (CDC, art. 26). Faremos a troca, o conserto ou a devolução do valor, e o custo do envio nesses casos fica por nossa conta.</p>
+
+                    <h2>Como solicitar</h2>
+                    <ol>
+                        <li>Clique no botão abaixo e fale com a gente pelo WhatsApp.</li>
+                        <li>Informe seu nome, a peça e o motivo da troca ou devolução. Se for defeito, envie uma foto.</li>
+                        <li>Combinamos a forma de envio ou de entrega da peça na loja.</li>
+                    </ol>
+
+                    <a class="btn-comprar" href="https://wa.me" target="_blank" rel="noopener noreferrer" data-whatsapp="Olá! Gostaria de solicitar uma troca/devolução.&#10;Nome: &#10;Peça: &#10;Motivo: ">Solicite sua troca</a>
+                </article>
+
+                <!-- POLÍTICA DE PRIVACIDADE -->
+                <article class="inst-secao" id="privacidade" hidden>
+                    <h1>Política de privacidade</h1>
+                    <p>Esta política explica como a <span data-loja="nome"></span> trata os seus dados pessoais, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
+
+                    <h2>Quais dados usamos</h2>
+                    <p>Ao criar uma conta ou fazer um pedido, usamos: nome, e-mail, telefone e endereço de entrega (estado, cidade, bairro, rua, número e ponto de referência). Também guardamos as peças que você coloca nos favoritos e no carrinho.</p>
+
+                    <h2>Para que usamos</h2>
+                    <ul>
+                        <li>Processar o seu pedido e organizar a entrega.</li>
+                        <li>Entrar em contato com você sobre a compra, pelo WhatsApp.</li>
+                        <li>Manter seus favoritos e seu carrinho salvos para a próxima visita.</li>
+                    </ul>
+
+                    <h2>Onde os dados ficam</h2>
+                    <p>Os dados da sua conta, os favoritos e o carrinho ficam salvos no próprio navegador do seu aparelho. Quando você finaliza um pedido, o resumo (itens, forma de pagamento, nome, telefone e endereço) é enviado por WhatsApp para a loja, e só então passamos a ter essas informações.</p>
+
+                    <h2>Compartilhamento</h2>
+                    <p>Não vendemos nem repassamos seus dados. O site usa serviços de terceiros, como o WhatsApp (envio do pedido), o Google Maps (mapa da loja) e o Google Fonts (fontes das páginas), que têm as próprias políticas de privacidade.</p>
+
+                    <h2>Pagamento</h2>
+                    <p>Este site não coleta número de cartão nem senhas. O pagamento por Pix é feito no aplicativo do seu banco e o pagamento por cartão ou dinheiro é combinado diretamente com a loja.</p>
+
+                    <h2>Seus direitos</h2>
+                    <p>Você pode pedir a qualquer momento o acesso, a correção ou a exclusão dos seus dados, bastando falar com a gente pelo WhatsApp. Para apagar o que está salvo no seu aparelho, limpe os dados do site nas configurações do navegador.</p>
+
+                    <h2>Contato</h2>
+                    <p>Dúvidas sobre esta política: <span data-loja="telefone"></span> (WhatsApp).</p>
+                    <p class="inst-nota">Última atualização: dezembro de 2026.</p>
+                </article>
+
+                <!-- PRAZO DE ENTREGA -->
+                <article class="inst-secao" id="entrega" hidden>
+                    <h1>Prazo de entrega</h1>
+                    <p>Entregamos em Paudalho e região. O valor do frete e o prazo dependem do seu endereço e são confirmados pelo WhatsApp antes do pagamento, para que não haja surpresas.</p>
+
+                    <h2>Entrega</h2>
+                    <p>Usamos o endereço do seu cadastro. Confira se rua, número e ponto de referência estão corretos para a entrega chegar sem atraso.</p>
+
+                    <h2>Retirada na loja</h2>
+                    <p>Se preferir, você pode retirar o pedido na loja, sem custo de frete: <span data-loja="endereco"></span>.</p>
+
+                    <h2>Acompanhamento</h2>
+                    <p>Depois que o pedido é confirmado, avisamos pelo WhatsApp quando ele sair para entrega.</p>
+                </article>
+
+                <!-- FORMAS DE PAGAMENTO -->
+                <article class="inst-secao" id="pagamento" hidden>
+                    <h1>Formas de pagamento</h1>
+
+                    <h2>Pix</h2>
+                    <p>Ao escolher Pix, o site gera um QR Code com o valor do pedido e mostra a chave Pix da loja, com botão para copiar. Depois de pagar, envie o pedido para o WhatsApp da loja pelo botão da própria página.</p>
+
+                    <h2>Cartão</h2>
+                    <p>Ao escolher cartão, o pedido é enviado para o WhatsApp da loja e combinamos com você como o pagamento será feito.</p>
+
+                    <h2>Dinheiro</h2>
+                    <p>Ao escolher dinheiro, o pedido também é enviado pelo WhatsApp. Se precisar de troco, informe o valor na hora de finalizar o pedido.</p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <footer></footer>
+
+    <div class="busca" id="busca">
+        <form class="busca-form" id="form-busca">
+            <input type="search" id="campo-busca" placeholder="Buscar peças pelo nome" autocomplete="off">
+            <button type="submit" class="busca-enviar">Buscar</button>
+            <button type="button" class="busca-fechar" id="fechar-busca" aria-label="Fechar">×</button>
+        </form>
+    </div>
+
+    <div class="painel-fundo" id="painel-fundo"></div>
+
+    <aside class="painel" id="painel-favoritos" aria-label="Favoritos">
+        <div class="painel-topo">
+            <h2>Favoritos</h2>
+            <button type="button" class="painel-fechar" id="fechar-favoritos" aria-label="Fechar">×</button>
+        </div>
+        <div class="painel-lista" id="lista-favoritos"></div>
+    </aside>
+
+    <script src="js.js"></script>
+    <script>
+        /* mostra só a seção do endereço (#quem-somos, #troca-devolucao, ...) */
+        const secoesInst = [...document.querySelectorAll(".inst-secao")];
+        const linksInst = [...document.querySelectorAll(".inst-menu a")];
+
+        function mostrarSecao() {
+            let id = window.location.hash.slice(1);
+            if (!secoesInst.some((s) => s.id === id)) id = secoesInst[0].id;
+
+            secoesInst.forEach((s) => { s.hidden = s.id !== id; });
+            linksInst.forEach((a) => { a.classList.toggle("ativo", a.getAttribute("href") === "#" + id); });
+
+            const titulo = document.querySelector("#" + id + " h1").textContent;
+            document.title = titulo + " - LA BELA MORENA";
+            window.scrollTo(0, 0);
+        }
+
+        window.addEventListener("hashchange", mostrarSecao);
+        mostrarSecao();
+    </script>
+</body>
+</html>

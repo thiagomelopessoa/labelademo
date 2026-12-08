@@ -1746,3 +1746,250 @@ body.pagina-login {
         gap: 20px;
     }
 }
+
+/* ---------- RODAPÉ ---------- */
+footer.rodape {
+    background: #fff;
+    color: #222;
+    font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+    border-top: 1px solid #e6e6e6;
+    text-align: left;
+}
+
+#contato.rodape-ancora {
+    min-height: 0;
+    height: 0;
+    padding: 0;
+    scroll-margin-top: 90px;
+}
+
+.rodape-conteudo {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 36px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+}
+
+.rodape h4 {
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 22px;
+    color: #222;
+}
+
+.rodape ul {
+    list-style: none;
+}
+
+.rodape li {
+    margin-bottom: 14px;
+}
+
+.rodape-coluna p,
+.rodape-coluna a {
+    font-size: 13px;
+    font-weight: 400;
+    color: #666;
+    text-decoration: none;
+    line-height: 1.5;
+}
+
+.rodape-coluna p {
+    margin-bottom: 10px;
+}
+
+.rodape-coluna li a:hover,
+.rodape-coluna p a:hover {
+    color: var(--roxo);
+}
+
+.rodape-icones {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 26px;
+}
+
+.rodape-icones a {
+    display: inline-flex;
+    color: #222;
+}
+
+.rodape-icones a:hover {
+    color: var(--roxo);
+}
+
+.rodape-icones svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.rodape-coluna a.rodape-botao {
+    display: inline-block;
+    background: #333;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    padding: 12px 16px;
+    transition: background 0.2s;
+}
+
+.rodape-coluna a.rodape-botao:hover {
+    background: var(--roxo);
+    color: #fff;
+}
+
+.rodape-base {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    padding: 18px 24px;
+    border-top: 1px solid #eee;
+    font-size: 12px;
+    color: #888;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .rodape-conteudo {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 36px 20px 24px;
+    }
+}
+
+@media (max-width: 480px) {
+    .rodape-conteudo {
+        grid-template-columns: 1fr;
+        gap: 26px;
+    }
+
+    .rodape h4 {
+        margin-bottom: 14px;
+    }
+}
+
+/* ---------- PÁGINA INSTITUCIONAL ---------- */
+#pagina-institucional {
+    padding-top: 200px;
+    text-align: left;
+}
+
+.inst {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 48px;
+    align-items: start;
+}
+
+.inst-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: sticky;
+    top: 130px;
+    font-family: "Montserrat", "Segoe UI", Arial, sans-serif;
+}
+
+.inst-menu a {
+    padding: 12px 14px;
+    color: #666;
+    text-decoration: none;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+}
+
+.inst-menu a:hover {
+    color: var(--roxo);
+}
+
+.inst-menu a.ativo {
+    color: var(--roxo);
+    font-weight: 600;
+    background: #fff;
+    border-left-color: var(--lilas);
+}
+
+.inst-secao[hidden] {
+    display: none;
+}
+
+.inst-secao h1 {
+    font-weight: 400;
+    font-size: 1.9rem;
+    color: var(--roxo);
+    margin-bottom: 18px;
+}
+
+.inst-secao h2 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin: 24px 0 8px;
+    color: var(--roxo);
+}
+
+.inst-secao p,
+.inst-secao li {
+    line-height: 1.7;
+    color: #4a3f33;
+    margin-bottom: 10px;
+}
+
+.inst-secao ul,
+.inst-secao ol {
+    padding-left: 22px;
+    margin-bottom: 14px;
+}
+
+.inst-secao .btn-comprar {
+    margin-top: 16px;
+}
+
+.inst-nota {
+    font-size: 13px;
+    color: #8a7a62;
+}
+
+@media (max-width: 768px) {
+    #pagina-institucional {
+        padding-top: 130px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .inst {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .inst-menu {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 6px;
+    }
+
+    .inst-menu a {
+        white-space: nowrap;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        padding: 10px 12px;
+    }
+
+    .inst-menu a.ativo {
+        border-bottom-color: var(--lilas);
+    }
+}

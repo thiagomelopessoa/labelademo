@@ -1,3 +1,157 @@
+/* =====================================================
+   DADOS DA LOJA - edite só aqui (rodapé, WhatsApp e páginas)
+   ===================================================== */
+const LOJA = {
+    nome: "LA BELA MORENA",
+    whatsapp: "5581999999999",                       // 55 + DDD + número (só dígitos)
+    telefone: "(81) 9 9999-9999",
+    instagram: "https://www.instagram.com/usario",   // troque pelo @ da loja
+    endereco: ["Praça de Laia, Rua São Miguel, nº 30", "Paudalho - PE"],
+    mapa: "https://maps.app.goo.gl/G3upQVXymR9kEvnH7",
+    horarios: [
+        ["Seg. à Sex.", "8h às 17h30"],
+        ["Sábado", "8h às 17h"],
+        ["Loja virtual", "sempre aberta"]
+    ]
+};
+
+/* link do WhatsApp da loja, com mensagem pronta (opcional) */
+function urlWhatsapp(mensagem) {
+    return "https://wa.me/" + LOJA.whatsapp + (mensagem ? "?text=" + encodeURIComponent(mensagem) : "");
+}
+
+/* ---------- RODAPÉ (aparece em todas as páginas, menos no login) ---------- */
+(function montarRodape() {
+    if (document.body.classList.contains("pagina-login")) return;
+
+    // fonte do rodapé
+    if (!document.getElementById("fonte-rodape")) {
+        const fonte = document.createElement("link");
+        fonte.id = "fonte-rodape";
+        fonte.rel = "stylesheet";
+        fonte.href = "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap";
+        document.head.appendChild(fonte);
+    }
+
+    let rodape = document.querySelector("footer");
+    if (!rodape) {
+        rodape = document.createElement("footer");
+        document.body.appendChild(rodape);
+    }
+    rodape.className = "rodape";
+
+    const msgTroca = "Olá! Gostaria de solicitar uma troca/devolução.\nNome: \nPeça: \nMotivo: ";
+    const links = [
+        ["Quem nós somos", "institucional.html#quem-somos"],
+        ["Política de privacidade", "institucional.html#privacidade"],
+        ["Troca e devolução", "institucional.html#troca-devolucao"],
+        ["Solicite sua troca", urlWhatsapp(msgTroca), true],
+        ["Prazo de entrega", "institucional.html#entrega"],
+        ["Formas de pagamento", "institucional.html#pagamento"]
+    ];
+
+    const listaLinks = links.map(([texto, href, externo]) =>
+        `<li><a href="${href}"${externo ? ' target="_blank" rel="noopener noreferrer"' : ""}>${texto}</a></li>`
+    ).join("");
+
+    const horarios = LOJA.horarios.map(([dia, hora]) => `<p>${dia}: ${hora}</p>`).join("");
+    const endereco = LOJA.endereco.map((linha) => `<p>${linha}</p>`).join("");
+    const telefoneLink = "tel:+55" + LOJA.telefone.replace(/\D/g, "");
+
+    rodape.innerHTML = `
+        <div class="rodape-ancora" id="contato"></div>
+
+        <div class="rodape-conteudo">
+            <div class="rodape-coluna">
+                <h4>Institucional</h4>
+                <ul>${listaLinks}</ul>
+            </div>
+
+            <div class="rodape-coluna">
+                <h4>Horários</h4>
+                ${horarios}
+                <p><a href="${telefoneLink}">${LOJA.telefone}</a></p>
+            </div>
+
+            <div class="rodape-coluna">
+                <h4>Onde estamos</h4>
+                ${endereco}
+                <p><a href="${LOJA.mapa}" target="_blank" rel="noopener noreferrer">Como chegar</a></p>
+            </div>
+
+            <div class="rodape-coluna">
+                <h4>Siga-nos</h4>
+                <div class="rodape-icones">
+                    <a href="${LOJA.instagram}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.7"/></svg>
+                    </a>
+                    <a href="${urlWhatsapp("")}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9.2 8.6c0 3.4 2.8 6.2 6.2 6.2l1-1.4-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2z"/></svg>
+                    </a>
+                    <a href="${LOJA.mapa}" target="_blank" rel="noopener noreferrer" aria-label="Localização">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 1 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>
+                    </a>
+                </div>
+                <a class="rodape-botao" href="${urlWhatsapp("Olá! Vim pelo site da La Bela Morena.")}" target="_blank" rel="noopener noreferrer">Fale conosco &gt;</a>
+            </div>
+        </div>
+
+        <div class="rodape-base">
+            <span>© ${new Date().getFullYear()} ${LOJA.nome}. Todos os direitos reservados.</span>
+            <span>Pagamento por Pix, cartão ou dinheiro</span>
+        </div>
+    `;
+})();
+
+/* links de WhatsApp espalhados pelas páginas passam a usar o número da loja */
+document.querySelectorAll('a[href="https://wa.me"]').forEach((link) => {
+    link.href = urlWhatsapp(link.classList.contains("whatsapp-float") ? "Olá! Vim pelo site da La Bela Morena." : "");
+});
+document.querySelectorAll("a[data-whatsapp]").forEach((link) => {
+    link.href = urlWhatsapp(link.dataset.whatsapp);
+});
+/* textos que mostram dados da loja: <span data-loja="endereco"></span> */
+document.querySelectorAll("[data-loja]").forEach((el) => {
+    const valor = LOJA[el.dataset.loja];
+    if (valor !== undefined) el.textContent = Array.isArray(valor) ? valor.join(" - ") : valor;
+});
+
+/* ---------- PEÇAS DO CATÁLOGO (produtos.js) VIRAM CARDS ---------- */
+/* - na página inicial: só as peças com destaque: true entram em "DESTAQUE LA BELA"
+   - na página de categoria/pesquisa: todas as peças do catálogo entram (o filtro esconde o que não combina)
+   Peças que já estão escritas no HTML não são repetidas. */
+(function montarCards() {
+    if (typeof CATALOGO === "undefined") return;
+
+    const lista = document.querySelector(".produtos");
+    if (!lista) return;
+
+    const eCategoria = !!document.getElementById("titulo-categoria");
+    const jaNaPagina = new Set(
+        [...lista.querySelectorAll(".produto h3")].map((h) => h.textContent.trim())
+    );
+
+    CATALOGO.forEach((peca) => {
+        if (jaNaPagina.has(peca.nome)) return;
+        if (!eCategoria && !peca.destaque) return;
+
+        const card = document.createElement("article");
+        card.className = "produto";
+        card.dataset.categoria = peca.categoria;
+        card.innerHTML = `
+            <div class="produto-foto">
+                <img src="${peca.foto}" alt="${peca.nome}" loading="lazy">
+                <button type="button" class="btn-favorito" aria-label="Favoritar">♡</button>
+            </div>
+            <h3>${peca.nome}</h3>
+            <p class="preco">${peca.preco}</p>
+            <button type="button" class="btn-carrinho">Adicionar carrinho</button>
+            <a class="btn-comprar" href="produto.html?id=${encodeURIComponent(peca.id)}">Comprar</a>
+        `;
+        lista.appendChild(card);
+    });
+})();
+
 /* ---------- MENU ---------- */
 const menu = document.getElementById("menu");
 let ultimoScroll = window.scrollY;

@@ -5,7 +5,7 @@
 
 /* ---------- MUDE AQUI: dados da loja ---------- */
 const CONFIG = {
-    whatsapp: "5581999999999",     // número da loja: 55 + DDD + número (só dígitos)
+    whatsapp: LOJA.whatsapp,       // vem do js.js (dados da loja)
     pixChave: "",                  // chave Pix da loja (CPF, CNPJ, e-mail, telefone ou aleatória)
     pixNome: "LA BELA MORENA",     // nome do recebedor (até 25 letras, sem acento)
     pixCidade: "PAUDALHO"          // cidade do recebedor (até 15 letras, sem acento)
