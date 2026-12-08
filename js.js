@@ -424,16 +424,25 @@ if (botaoWpp) {
 
 /* ---------- IMAGENS DA PRIMEIRA TELA (trocam sozinhas) ---------- */
 const imagensHero = document.querySelectorAll(".hero-slides img");
+const tituloHero = document.querySelector(".hero-titulo");
 let imagemAtual = 0;
+
+function atualizarTituloHero() {
+    if (!tituloHero || !imagensHero[imagemAtual]) return;
+    const esconder = imagensHero[imagemAtual].hasAttribute("data-sem-titulo");
+    tituloHero.style.display = esconder ? "none" : "";
+}
+
+atualizarTituloHero();
 
 if (imagensHero.length > 1) {
     setInterval(() => {
         imagensHero[imagemAtual].classList.remove("ativo");
         imagemAtual = (imagemAtual + 1) % imagensHero.length;
         imagensHero[imagemAtual].classList.add("ativo");
+        atualizarTituloHero();
     }, 5000);
 }
-
 /* ---------- FAVORITOS (painel lateral persistente no perfil) ---------- */
 const painelFavoritos = document.getElementById("painel-favoritos");
 const painelFundo = document.getElementById("painel-fundo");
