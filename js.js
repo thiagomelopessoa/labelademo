@@ -103,6 +103,59 @@ function urlWhatsapp(mensagem) {
     `;
 })();
 
+/* ---------- LOCALIZAÇÃO: endereço + mapa num bloco só ---------- */
+/* Usa o mapa e a logo que já estão no index.html e completa com os dados da loja (LOJA). */
+(function montarLocalizacao() {
+    const bloco = document.querySelector("#localizacao .localizacao");
+    if (!bloco) return;
+
+    const mapaAtual = bloco.querySelector("iframe");
+    const logoAtual = bloco.querySelector(".endereco img");
+
+    const icone = {
+        local: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 1 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>',
+        relogio: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        telefone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
+    };
+
+    const horarios = LOJA.horarios.map(([dia, hora]) => `<li><span>${dia}</span><strong>${hora}</strong></li>`).join("");
+    const telefoneLink = "tel:+55" + LOJA.telefone.replace(/\D/g, "");
+
+    const info = document.createElement("div");
+    info.className = "endereco";
+    info.innerHTML = `
+        ${logoAtual ? `<img class="endereco-logo" src="${logoAtual.getAttribute("src")}" alt="${LOJA.nome}">` : ""}
+        <h3>${LOJA.nome}</h3>
+
+        <div class="endereco-linha">
+            ${icone.local}
+            <div>${LOJA.endereco.map((linha) => `<p>${linha}</p>`).join("")}</div>
+        </div>
+
+        <div class="endereco-linha">
+            ${icone.relogio}
+            <ul class="endereco-horarios">${horarios}</ul>
+        </div>
+
+        <div class="endereco-linha">
+            ${icone.telefone}
+            <div><p><a href="${telefoneLink}">${LOJA.telefone}</a></p></div>
+        </div>
+
+        <div class="endereco-botoes">
+            <a class="btn-comprar" href="${LOJA.mapa}" target="_blank" rel="noopener noreferrer">COMO CHEGAR</a>
+            <a class="btn-contorno" href="${urlWhatsapp("Olá! Vim pelo site da La Bela Morena.")}" target="_blank" rel="noopener noreferrer">CHAMAR NO WHATSAPP</a>
+        </div>
+    `;
+
+    const mapa = document.createElement("div");
+    mapa.className = "mapa";
+    if (mapaAtual) mapa.appendChild(mapaAtual);
+
+    bloco.innerHTML = "";
+    bloco.append(info, mapa);
+})();
+
 /* links de WhatsApp espalhados pelas páginas passam a usar o número da loja */
 document.querySelectorAll('a[href="https://wa.me"]').forEach((link) => {
     link.href = urlWhatsapp(link.classList.contains("whatsapp-float") ? "Olá! Vim pelo site da La Bela Morena." : "");
@@ -443,6 +496,7 @@ if (imagensHero.length > 1) {
         atualizarTituloHero();
     }, 5000);
 }
+
 /* ---------- FAVORITOS (painel lateral persistente no perfil) ---------- */
 const painelFavoritos = document.getElementById("painel-favoritos");
 const painelFundo = document.getElementById("painel-fundo");
@@ -798,6 +852,13 @@ if (tituloCategoria && termoBusca) {
 }
 
 /* ---------- TELA FLUTUANTE DO PERFIL (QUANDO LOGADO) ---------- */
+/* evita que um texto digitado vire código dentro do modal */
+function escaparHtml(texto) {
+    return String(texto ?? "").replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+}
+
 function criarOuAbrirModalPerfil(usuario) {
     let overlay = document.getElementById("perfil-overlay");
 
@@ -821,31 +882,33 @@ function criarOuAbrirModalPerfil(usuario) {
             <button type="button" class="perfil-fechar" aria-label="Fechar perfil">×</button>
             <div class="perfil-topo">
                 <span>Minha Conta</span>
-                <h2>${usuario.nome || "Cliente"}</h2>
+                <h2>${escaparHtml(usuario.nome || "Cliente")}</h2>
             </div>
             <div class="perfil-dados">
                 <div class="perfil-linha">
                     <strong>E-mail</strong>
-                    <p>${usuario.email || "-"}</p>
+                    <p>${escaparHtml(usuario.email || "-")}</p>
                 </div>
                 <div class="perfil-linha">
                     <strong>Telefone</strong>
-                    <p>${usuario.numero || "-"}</p>
+                    <p>${escaparHtml(usuario.numero || "-")}</p>
                 </div>
                 <div class="perfil-linha">
                     <strong>Endereço de entrega</strong>
-                    <p>${enderecoTexto}</p>
+                    <p>${escaparHtml(enderecoTexto)}</p>
                 </div>
             </div>
             <div class="perfil-resumo-itens">
                 <div class="perfil-badge">♥ ${totalFav} favorito(s)</div>
                 <div class="perfil-badge">🛍️ ${totalCar} no carrinho</div>
             </div>
+            <button type="button" class="perfil-editar">Editar conta</button>
             <button type="button" class="perfil-sair">Sair da conta</button>
         </div>
     `;
 
     overlay.querySelector(".perfil-fechar").addEventListener("click", fecharModalPerfil);
+    overlay.querySelector(".perfil-editar").addEventListener("click", () => mostrarFormularioPerfil(usuario));
     overlay.querySelector(".perfil-sair").addEventListener("click", () => {
         localStorage.removeItem("usuarioLogado");
         fecharModalPerfil();
@@ -855,6 +918,240 @@ function criarOuAbrirModalPerfil(usuario) {
     overlay.classList.add("aberto");
     document.body.classList.add("sem-rolagem");
 }
+
+/* ---------- EDITAR A CONTA (dentro do mesmo modal do perfil) ---------- */
+async function carregarEstadosPerfil(select, atual) {
+    try {
+        const res = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome");
+        const estados = await res.json();
+        select.innerHTML = '<option value="">Estado</option>';
+        estados.forEach((uf) => {
+            const option = document.createElement("option");
+            option.value = uf.sigla;
+            option.textContent = `${uf.nome} (${uf.sigla})`;
+            select.appendChild(option);
+        });
+        select.value = atual || "";
+    } catch {
+        /* sem internet: continua só com o estado que já estava salvo */
+    }
+}
+
+async function carregarCidadesPerfil(select, uf, atual) {
+    if (!uf) {
+        select.innerHTML = '<option value="">Cidade</option>';
+        select.disabled = true;
+        return;
+    }
+    try {
+        const res = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`);
+        const cidades = await res.json();
+        select.innerHTML = '<option value="">Cidade</option>';
+        cidades.forEach((cidade) => {
+            const option = document.createElement("option");
+            option.value = cidade.nome;
+            option.textContent = cidade.nome;
+            select.appendChild(option);
+        });
+        select.disabled = false;
+        select.value = atual || "";
+    } catch {
+        /* sem internet: continua só com a cidade que já estava salva */
+    }
+}
+
+function opcaoUnica(select, valor, rotulo) {
+    select.innerHTML = '<option value="">' + rotulo + "</option>";
+    if (valor) {
+        const option = document.createElement("option");
+        option.value = valor;
+        option.textContent = valor;
+        select.appendChild(option);
+        select.value = valor;
+    }
+}
+
+/* grava os novos dados; se o e-mail mudou, leva junto o carrinho e os favoritos da conta */
+function salvarEdicaoConta(emailAntigo, dados) {
+    const antigo = emailAntigo.toLowerCase();
+    const novo = dados.email.toLowerCase();
+
+    const lista = obterUsuariosCadastrados();
+    const posicao = lista.findIndex((u) => u.email.toLowerCase() === antigo);
+    if (posicao >= 0) {
+        lista[posicao] = dados;
+    } else {
+        lista.push(dados);
+    }
+    localStorage.setItem("usuariosCadastrados", JSON.stringify(lista));
+    localStorage.setItem("usuarioLogado", JSON.stringify(dados));
+
+    if (antigo !== novo) {
+        ["carrinho", "favoritos"].forEach((base) => {
+            const chaveAntiga = `${base}_${antigo}`;
+            const valor = localStorage.getItem(chaveAntiga);
+            if (valor !== null) {
+                localStorage.setItem(`${base}_${novo}`, valor);
+                localStorage.removeItem(chaveAntiga);
+            }
+        });
+    }
+}
+
+function mostrarFormularioPerfil(usuario) {
+    const overlay = document.getElementById("perfil-overlay");
+    if (!overlay) return;
+
+    overlay.innerHTML = `
+        <div class="perfil-modal perfil-modal-edicao" role="dialog" aria-modal="true" aria-label="Editar conta">
+            <button type="button" class="perfil-fechar" aria-label="Fechar">×</button>
+            <div class="perfil-topo">
+                <span>Minha Conta</span>
+                <h2>Editar dados</h2>
+            </div>
+
+            <form class="perfil-form" novalidate>
+                <label>Nome
+                    <input type="text" name="nome" autocomplete="name">
+                </label>
+                <label>E-mail
+                    <input type="email" name="email" autocomplete="email">
+                </label>
+                <label>Telefone
+                    <input type="tel" name="numero" maxlength="15" autocomplete="tel" placeholder="(00) 00000-0000">
+                </label>
+                <div class="perfil-form-duas">
+                    <label>Estado
+                        <select name="estado"></select>
+                    </label>
+                    <label>Cidade
+                        <select name="cidade"></select>
+                    </label>
+                </div>
+                <label>Bairro
+                    <input type="text" name="bairro">
+                </label>
+                <label>Rua
+                    <input type="text" name="rua">
+                </label>
+                <div class="perfil-form-duas">
+                    <label>Nº
+                        <input type="text" name="numero_casa">
+                    </label>
+                    <label>Ponto de referência (opcional)
+                        <input type="text" name="ponto_referencia">
+                    </label>
+                </div>
+
+                <p class="perfil-form-aviso">O e-mail e o telefone são usados para entrar na conta. Se você mudar um deles, use os novos dados no próximo acesso.</p>
+                <p class="perfil-form-erro" aria-live="polite"></p>
+
+                <div class="perfil-form-botoes">
+                    <button type="submit" class="perfil-salvar">Salvar alterações</button>
+                    <button type="button" class="perfil-cancelar">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    `;
+
+    const form = overlay.querySelector(".perfil-form");
+    const erro = overlay.querySelector(".perfil-form-erro");
+    const selectEstadoPerfil = form.elements.estado;
+    const selectCidadePerfil = form.elements.cidade;
+
+    // preenche com o que já está salvo (por JS, para aceitar qualquer texto)
+    ["nome", "email", "numero", "bairro", "rua", "numero_casa", "ponto_referencia"].forEach((campo) => {
+        form.elements[campo].value = usuario[campo] || "";
+    });
+    opcaoUnica(selectEstadoPerfil, usuario.estado, "Estado");
+    opcaoUnica(selectCidadePerfil, usuario.cidade, "Cidade");
+    carregarEstadosPerfil(selectEstadoPerfil, usuario.estado);
+    carregarCidadesPerfil(selectCidadePerfil, usuario.estado, usuario.cidade);
+
+    form.elements.numero.addEventListener("input", () => {
+        form.elements.numero.value = formatarTelefone(form.elements.numero.value);
+    });
+
+    selectEstadoPerfil.addEventListener("change", () => {
+        selectEstadoPerfil.classList.remove("campo-erro");
+        opcaoUnica(selectCidadePerfil, "", "Carregando cidades...");
+        carregarCidadesPerfil(selectCidadePerfil, selectEstadoPerfil.value, "");
+    });
+
+    form.querySelectorAll("input, select").forEach((campo) => {
+        const limpar = () => { campo.classList.remove("campo-erro"); erro.textContent = ""; };
+        campo.addEventListener("input", limpar);
+        campo.addEventListener("change", limpar);
+    });
+
+    overlay.querySelector(".perfil-fechar").addEventListener("click", fecharModalPerfil);
+    overlay.querySelector(".perfil-cancelar").addEventListener("click", () => {
+        criarOuAbrirModalPerfil(obterUsuarioLogado());
+    });
+
+    form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const dados = { ...usuario };
+        ["nome", "email", "numero", "estado", "cidade", "bairro", "rua", "numero_casa", "ponto_referencia"].forEach((campo) => {
+            dados[campo] = form.elements[campo].value.trim();
+        });
+
+        const problema = (campo, mensagem) => {
+            form.elements[campo].classList.add("campo-erro");
+            form.elements[campo].focus();
+            erro.textContent = mensagem;
+        };
+
+        const obrigatorios = ["nome", "email", "numero", "estado", "cidade", "bairro", "rua", "numero_casa"];
+        const vazio = obrigatorios.find((campo) => !dados[campo]);
+        if (vazio) {
+            problema(vazio, "Preencha todos os campos (o ponto de referência é opcional).");
+            return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) {
+            problema("email", "Digite um e-mail válido.");
+            return;
+        }
+        if (dados.numero.replace(/\D/g, "").length < 10) {
+            problema("numero", "Digite um telefone válido com DDD.");
+            return;
+        }
+
+        const emailNovo = dados.email.toLowerCase();
+        const emailEmUso = obterUsuariosCadastrados().some(
+            (u) => u.email.toLowerCase() === emailNovo && u.email.toLowerCase() !== usuario.email.toLowerCase()
+        );
+        if (emailEmUso) {
+            problema("email", "Já existe uma conta com esse e-mail.");
+            return;
+        }
+
+        salvarEdicaoConta(usuario.email, dados);
+
+        // recarrega para todas as telas (carrinho, endereço...) usarem os dados novos
+        sessionStorage.setItem("avisoConta", "Dados atualizados ✓");
+        window.location.reload();
+    });
+
+    overlay.classList.add("aberto");
+    document.body.classList.add("sem-rolagem");
+    form.elements.nome.focus();
+}
+
+/* aviso rápido que aparece depois de salvar a conta */
+(function mostrarAvisoPendente() {
+    const mensagem = sessionStorage.getItem("avisoConta");
+    if (!mensagem) return;
+    sessionStorage.removeItem("avisoConta");
+
+    const aviso = document.createElement("div");
+    aviso.className = "aviso-flutuante";
+    aviso.textContent = mensagem;
+    document.body.appendChild(aviso);
+    setTimeout(() => aviso.classList.add("sumindo"), 2600);
+    setTimeout(() => aviso.remove(), 3200);
+})();
 
 function fecharModalPerfil() {
     const overlay = document.getElementById("perfil-overlay");
