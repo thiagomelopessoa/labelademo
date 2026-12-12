@@ -653,6 +653,26 @@ function acharProduto(nome) {
     return CATALOGO.find((p) => p.nome === String(nome).trim()) || null;
 }
 
+/* ---------- ESTATÍSTICAS ----------
+   Avisa o banco que uma peça foi favoritada ou colocada no carrinho (aba
+   "Estatísticas" do painel). Só vai o código da peça: nenhum dado pessoal.
+   No máximo 1 aviso por peça, por tipo, por navegador, por dia.
+   Se der qualquer problema, nada acontece: a loja nunca é afetada. */
+function registrarEvento(produtoId, tipoEvento) {
+    try {
+        if (!nuvemAtiva || !produtoId) return;
+        const hoje = new Date().toISOString().slice(0, 10);
+        const chave = "evento_" + tipoEvento + "_" + produtoId;
+        if (localStorage.getItem(chave) === hoje) return;
+        localStorage.setItem(chave, hoje);
+        obterNuvem()
+            .then((cliente) => cliente && cliente.rpc("registrar_evento", { p_produto: String(produtoId), p_tipo: tipoEvento }))
+            .catch(() => {});
+    } catch {
+        /* estatística nunca atrapalha a loja */
+    }
+}
+
 function temOpcoes(produto) {
     return !!produto && ((produto.cores && produto.cores.length > 0) || (produto.tamanhos && produto.tamanhos.length > 0));
 }
@@ -668,6 +688,7 @@ function linkProduto(item) {
 }
 
 function adicionarAoCarrinho(item) {
+    registrarEvento(item.id, "carrinho");
     const existente = carrinho.find((i) => chaveDe(i) === chaveDe(item));
     if (existente) {
         existente.quantidade = (existente.quantidade || 1) + (item.quantidade || 1);
@@ -741,6 +762,7 @@ document.querySelectorAll(".produto .btn-comprar").forEach((link) => {
             return;
         }
 
+        registrarEvento(dados.id, "carrinho");
         sessionStorage.setItem("compraDireta", JSON.stringify([
             { id: dados.id, nome: dados.nome, preco: dados.preco, foto: dados.foto, quantidade: 1 }
         ]));
@@ -915,6 +937,7 @@ document.querySelectorAll(".btn-favorito").forEach((botao) => {
 
         if (posicao === -1) {
             favoritos.push({ id: catalogo ? catalogo.id : "", nome, preco, foto });
+            registrarEvento(catalogo ? catalogo.id : "", "favorito");
         } else {
             favoritos.splice(posicao, 1);
         }

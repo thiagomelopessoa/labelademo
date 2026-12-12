@@ -224,6 +224,7 @@ if (!produtoAtual) {
 
     document.getElementById("comprar-agora-produto").addEventListener("click", () => {
         if (!opcoesCompletas()) return;
+        registrarEvento(itemEscolhido().id, "carrinho");
         sessionStorage.setItem("compraDireta", JSON.stringify([itemEscolhido()]));
         window.location.href = "carrinho.html?direto=1";
     });
@@ -233,6 +234,7 @@ if (!produtoAtual) {
         if (posicao === -1) {
             const { nome, preco, foto, id, cor, tamanho } = itemEscolhido();
             favoritos.push({ id, nome, preco, foto, cor, tamanho });
+            registrarEvento(id, "favorito");
         } else {
             favoritos.splice(posicao, 1);
         }

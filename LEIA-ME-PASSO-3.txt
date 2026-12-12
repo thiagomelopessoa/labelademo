@@ -1,0 +1,62 @@
+PASSO 3 - ESTATISTICAS NO PAINEL
+================================
+
+O que muda
+----------
+Nova aba "Estatisticas" no painel (admin.html):
+  - Faturamento, numero de pedidos, ticket medio e pecas vendidas
+  - Grafico de vendas por dia, semana ou mes
+  - Entrega x retirada, forma de pagamento, dia da semana e horario
+  - Pecas mais compradas, mais favoritadas, mais colocadas no carrinho
+  - "Vao ao carrinho, mas pouco compram" (as pecas que o cliente poe no
+    carrinho e nao fecha)
+  - Periodos prontos (Hoje, 7 dias, 30 dias, Este mes, Mes passado,
+    Este ano, Tudo) ou datas escolhidas por voce
+
+Regra de venda: conta como venda o pedido PAGO ou ENTREGUE. Pedido em
+aberto e cancelado nao entram (aparecem numa linha de aviso).
+Este passo NAO conta visitas do site (fica para depois, se quiser).
+
+PASSO A - Rodar o SQL (1 vez)
+-----------------------------
+1. Supabase > SQL Editor > New query.
+2. Cole TODO o conteudo de 04-estatisticas.sql e clique em Run.
+3. Deve aparecer "Success". Pode rodar de novo sem medo (e seguro repetir).
+
+PASSO B - Trocar os arquivos do site
+------------------------------------
+Substitua na pasta do site:
+  admin.js   admin.css   js.js   produto.js
+
+ATENCAO: o js.js novo vem com a configuracao do Supabase em branco.
+Abra o js.js, ache  supabase: { url: "", chave: "" }  e cole de novo a
+Project URL e a chave sb_publishable_... (a MESMA de antes).
+NUNCA use a chave sb_secret_ / service_role.
+
+PASSO C - Testar
+----------------
+1. Abra a loja, favorite uma peca e adicione outra ao carrinho.
+2. Entre em admin.html, aba Estatisticas.
+3. Em "Pecas" deve aparecer a favoritada e a do carrinho.
+   (Os numeros de pedidos aparecem na hora, pelos pedidos que ja existem.)
+
+Bom saber
+---------
+- Favoritos e carrinho so comecam a ser contados a partir do dia em que
+  voce faz este passo. O painel avisa a data de inicio.
+- Cada pessoa conta no maximo 1 vez por peca, por dia (no mesmo
+  navegador). Serve como termometro, nao como numero exato.
+- Nenhum dado pessoal e guardado nesses contadores: so peca, tipo e hora.
+- Apagar os cliques de teste antes de abrir a loja (SQL Editor):
+      delete from public.eventos_produto;
+  (nao mexe em pedidos nem em estoque)
+- Horarios e dias seguem o fuso de Recife.
+- Se uma peca que nunca foi vendida nao aparece em "Mais compradas",
+  e normal: so aparecem pecas com venda no periodo.
+
+Problemas comuns
+----------------
+- Aba Estatisticas mostra erro: o 04-estatisticas.sql nao foi rodado.
+- Favoritos/carrinho sempre zerados: o js.js foi trocado e a URL/chave
+  nao foi colada de novo (Passo B).
+- "Sem acesso": a conta nao e a da dona (veja o 03b do Passo 2).
