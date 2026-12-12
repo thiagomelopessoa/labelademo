@@ -1,0 +1,126 @@
+=====================================================================
+ LA BELA MORENA - PASSO 2: PAINEL DA DONA (admin.html)
+=====================================================================
+
+O QUE O PAINEL FAZ
+  - PEDIDOS AO VIVO: o pedido aparece sozinho na tela (com aviso e som).
+    Cada pedido mostra se é ENTREGA (com o endereço) ou RETIRADA NA LOJA,
+    a forma de pagamento, o troco, as peças (cor e tamanho) e o total.
+  - Botões: "Confirmar pagamento do Pix", "Marcar como pago",
+    "Marcar como entregue/retirado" e "Cancelar pedido".
+    Cancelar devolve as peças ao estoque sozinho.
+  - ESTOQUE: aumentar/diminuir quantidades com botões, sem mexer no Supabase.
+  - PEÇAS NA LOJA: esconder uma peça temporariamente (e mostrar de novo).
+    Peça escondida some da loja e não pode ser comprada.
+  - ENTREGA E RETIRADA: ligar/desligar cada uma e mudar a taxa de entrega.
+
+  Resumo do dia no topo: quanto vendeu hoje, pedidos novos, Pix aguardando.
+  (Gráficos por dia/semana/mês e rankings de peças ficam para o Passo 3.)
+
+ANTES DE TUDO
+  Se você usa git, faça um commit do que está funcionando agora.
+
+---------------------------------------------------------------------
+PASSO A - RODAR O SQL DO PAINEL (uma vez)
+---------------------------------------------------------------------
+ 1. Supabase > "SQL Editor" > "New query".
+ 2. Abra  03-painel.sql  no VS Code, copie TUDO, cole lá e clique em RUN.
+    Deve aparecer "Success". (Pode rodar de novo sem problema.)
+
+---------------------------------------------------------------------
+PASSO B - A DONA CRIA A CONTA E VOCÊ LIBERA O ACESSO
+---------------------------------------------------------------------
+ 1. A dona cria uma conta normal pelo site (login.html -> "Criar conta").
+    Use o e-mail que ela vai usar para entrar no painel.
+ 2. Abra o  03b-dar-acesso-admin.sql  no VS Code.
+    Na linha "v_email" troque o e-mail de exemplo pelo e-mail dela
+    (mantenha as aspas) e salve.
+ 3. Cole o arquivo inteiro no SQL Editor (New query) e clique em RUN.
+    Deve aparecer "Pronto: ... agora tem acesso ao painel".
+    Se aparecer "Nenhuma conta com o e-mail", a conta ainda não foi criada
+    ou o e-mail está diferente.
+ 4. Para liberar você também: crie uma conta sua e repita com o seu e-mail.
+ 5. Para tirar o acesso de alguém, o comando está no comentário do próprio
+    03b-dar-acesso-admin.sql.
+
+---------------------------------------------------------------------
+PASSO C - ARQUIVOS DO SITE
+---------------------------------------------------------------------
+ Coloque na pasta do site (mesma pasta do index.html):
+
+   NOVOS (3):
+      admin.html
+      admin.css
+      admin.js
+
+   TROCAR (3):
+      js.js        <-- CUIDADO: ao trocar, o bloco  supabase: { url, chave }
+                       volta vazio. ANTES de trocar, copie a URL e a chave do
+                       seu js.js atual e cole de novo no novo (Passo D do
+                       LEIA-ME-PASSO-1.txt).
+      produto.js
+      style.css
+
+ Os arquivos .sql e os LEIA-ME não vão para o site.
+
+---------------------------------------------------------------------
+PASSO D - ABRIR O PAINEL
+---------------------------------------------------------------------
+ 1. Com o Live Server ligado, abra:  http://127.0.0.1:5500/admin.html
+    (no site publicado será  https://SEU-SITE/admin.html).
+ 2. Entre com o e-mail e a senha da dona.
+ 3. Salve o endereço nos favoritos do navegador (e do celular da dona).
+    O painel NÃO tem link no site, de propósito.
+
+---------------------------------------------------------------------
+TESTE (nesta ordem)
+---------------------------------------------------------------------
+  [ ] Entrar no painel com a conta liberada. Com outra conta (sem acesso)
+      deve aparecer "Sem acesso ao painel".
+  [ ] Em outra aba/aparelho, fazer um pedido pelo site: ele aparece no painel
+      em poucos segundos, com ENTREGA ou RETIRADA.
+  [ ] Aba "Estoque": abrir uma peça, criar uma linha, mudar a quantidade.
+      Na página da peça, o tamanho com 0 aparece riscado.
+  [ ] Aba "Peças na loja": esconder uma peça e recarregar a loja
+      (Ctrl+F5): ela some da página inicial, da categoria e da pesquisa.
+      Mostrar de novo.
+  [ ] Aba "Entrega e retirada": mudar a taxa e conferir no carrinho.
+  [ ] Cancelar um pedido de teste: a quantidade volta ao estoque.
+
+COMO FUNCIONA O "AO VIVO"
+  O painel recebe o aviso na hora (indicador verde "Ao vivo") e, por
+  segurança, também confere sozinho a cada 20 segundos. Se o indicador
+  mostrar "Atualiza a cada 20 s", o painel continua funcionando, só que com
+  esse pequeno atraso. O som do aviso só toca depois que a dona clicar em
+  qualquer lugar da página (regra dos navegadores).
+
+DICAS DE USO PARA A DONA
+  - Pedido novo de cartão/dinheiro: ela combina pelo WhatsApp, entrega ou
+    espera a retirada e clica em "Marcar como entregue/retirado".
+  - Pedido de Pix: confira o valor no app do banco, depois clique em
+    "Confirmar pagamento do Pix". Até lá as peças ficam reservadas.
+    Se o cliente não pagar, clique em "Cancelar pedido" para liberar as peças.
+  - "Sem controle" no estoque quer dizer que a peça sempre pode ser comprada.
+    Só controle o estoque das peças em que ela realmente conta as unidades.
+
+SEGURANÇA
+  - Quem não está na lista de administradores não consegue ver pedidos nem
+    mudar nada: a proteção está no banco, não só na página.
+  - Use uma senha forte na conta da dona e não compartilhe o painel.
+  - Continua valendo: nunca use a chave service_role/secret no site.
+
+PEÇAS NOVAS E PREÇOS
+  Continuam como no Passo 1: edite o produtos.js, rode o
+  gerar-sql-produtos.js (F8) e cole o 02-produtos.sql no SQL Editor.
+  O painel mostra as peças que estão no banco. Preço não se muda pelo painel
+  (de propósito, para não ficar diferente do que o site mostra).
+
+PROBLEMAS COMUNS
+  - "Falta ligar o Supabase": URL/chave vazias no js.js (veja o Passo C).
+  - "Não foi possível verificar o acesso": o 03-painel.sql não foi executado.
+  - "Sem acesso ao painel": o e-mail não foi liberado (Passo B) ou é outro.
+  - Pedido novo não aparece sozinho: clique em "Atualizar"; veja se o 03-painel.sql
+    rodou sem erro. O painel confere sozinho a cada 20 s de qualquer forma.
+  - Peça escondida ainda aparece: recarregue a loja com Ctrl+F5 e confira se
+    o js.js e o style.css novos foram trocados.
+  - Qualquer erro: abra F12 > Console e mande o texto em vermelho.

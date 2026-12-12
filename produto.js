@@ -75,6 +75,40 @@ if (!produtoAtual) {
         return (cor && cor.foto) || produtoAtual.foto;
     }
 
+    /* ---------- estoque (vem do Supabase; peça sem linha de estoque = sem controle) ---------- */
+    let linhasEstoque = [];
+    const nomesCores = cores.length ? cores.map((c) => c.nome) : [""];
+    const nomesTamanhos = tamanhos.length ? tamanhos : [""];
+
+    // mesma regra do servidor: vale a linha mais específica (cor+tamanho > só tamanho > só cor > geral)
+    function quantidadeEmEstoque(cor, tamanho) {
+        const candidatas = linhasEstoque.filter((l) =>
+            (l.cor === cor || l.cor === "") && (l.tamanho === tamanho || l.tamanho === "")
+        );
+        if (candidatas.length === 0) return null;   // sem controle de estoque
+        candidatas.sort((a, b) => ((a.cor === "") + (a.tamanho === "")) - ((b.cor === "") + (b.tamanho === "")));
+        return candidatas[0].quantidade;
+    }
+
+    function esgotado(cor, tamanho) {
+        const quantidade = quantidadeEmEstoque(cor, tamanho);
+        return quantidade !== null && quantidade <= 0;
+    }
+
+    function corEsgotada(nomeCor) {
+        if (tamanhoEscolhido) return esgotado(nomeCor, tamanhoEscolhido);
+        return nomesTamanhos.every((t) => esgotado(nomeCor, t));
+    }
+
+    function tamanhoEsgotado(tam) {
+        if (corEscolhida || cores.length === 0) return esgotado(corEscolhida, tam);
+        return nomesCores.every((c) => esgotado(c, tam));
+    }
+
+    function pecaTodaEsgotada() {
+        return nomesCores.every((c) => nomesTamanhos.every((t) => esgotado(c, t)));
+    }
+
     /* ---------- cores ---------- */
     function desenharCores() {
         listaCores.innerHTML = "";
@@ -83,6 +117,11 @@ if (!produtoAtual) {
             botao.type = "button";
             botao.className = "opcao cor-opcao";
             botao.classList.toggle("ativa", cor.nome === corEscolhida);
+            if (corEsgotada(cor.nome)) {
+                botao.classList.add("esgotado");
+                botao.disabled = true;
+                botao.title = "Esgotado";
+            }
 
             if (cor.hex) {
                 const bolinha = document.createElement("span");
@@ -109,6 +148,11 @@ if (!produtoAtual) {
             botao.type = "button";
             botao.className = "opcao";
             botao.classList.toggle("ativa", tam === tamanhoEscolhido);
+            if (tamanhoEsgotado(tam)) {
+                botao.classList.add("esgotado");
+                botao.disabled = true;
+                botao.title = "Esgotado";
+            }
             botao.textContent = tam;
             botao.addEventListener("click", () => {
                 tamanhoEscolhido = tam;
@@ -163,6 +207,10 @@ if (!produtoAtual) {
             erroProduto.textContent = "Escolha o tamanho.";
             return false;
         }
+        if (esgotado(corEscolhida, tamanhoEscolhido)) {
+            erroProduto.textContent = "Essa combinação está esgotada.";
+            return false;
+        }
         erroProduto.textContent = "";
         return true;
     }
@@ -210,4 +258,41 @@ if (!produtoAtual) {
     mostrarFoto(fotoDoItem());
     aplicarEscolha();
     window.aoMudarFavoritos();
+
+    /* ---------- estoque: busca no Supabase e desativa o que está esgotado ---------- */
+    function aplicarEstoque() {
+        // uma escolha salva (favorito, link) que acabou no estoque é desfeita
+        if (tamanhoEscolhido && esgotado(corEscolhida, tamanhoEscolhido)) tamanhoEscolhido = "";
+        aplicarEscolha();
+
+        if (pecaTodaEsgotada()) {
+            const adicionar = document.getElementById("add-carrinho-produto");
+            const comprar = document.getElementById("comprar-agora-produto");
+            adicionar.disabled = true;
+            adicionar.textContent = "Esgotado";
+            comprar.disabled = true;
+        }
+    }
+
+    /* peça ocultada pela dona: a página mostra que ela não está disponível */
+    if (typeof carregarPecasOcultas === "function") {
+        carregarPecasOcultas().then((ocultas) => {
+            if (!ocultas.some((o) => o.id === produtoAtual.id)) return;
+            detalhe.hidden = true;
+            const aviso = document.getElementById("produto-nao-encontrado");
+            aviso.textContent = "Esta peça não está disponível no momento.";
+            aviso.hidden = false;
+        });
+    }
+
+    obterNuvem().then(async (cliente) => {
+        if (!cliente) return;
+        const { data, error } = await cliente
+            .from("estoque")
+            .select("cor, tamanho, quantidade")
+            .eq("produto_id", produtoAtual.id);
+        if (error || !data || data.length === 0) return;
+        linhasEstoque = data;
+        aplicarEstoque();
+    });
 }

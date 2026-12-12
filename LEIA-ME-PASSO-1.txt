@@ -1,0 +1,154 @@
+=====================================================================
+ LA BELA MORENA - PASSO 1: CONTAS REAIS, PEDIDOS E ESTOQUE (Supabase)
+=====================================================================
+
+O QUE MUDA NO SITE
+  - Contas de verdade: cadastro e login com e-mail + SENHA, e "Esqueci minha senha".
+  - Carrinho e favoritos ficam salvos na conta (valem em qualquer aparelho).
+  - O carrinho agora pergunta: ENTREGA ou RETIRADA NA LOJA.
+  - O pedido é gravado no servidor (com número). O preço e o estoque são
+    conferidos lá, não no navegador. Depois a mensagem sai pelo WhatsApp.
+  - Peças esgotadas ficam riscadas na página da peça.
+
+ANTES DE TUDO
+  Faça uma CÓPIA da pasta do site e teste na cópia. Assim o site que está
+  funcionando não corre risco.
+
+---------------------------------------------------------------------
+PASSO A - CRIAR O PROJETO NO SUPABASE (grátis)
+---------------------------------------------------------------------
+ 1. Entre em supabase.com e crie uma conta.
+ 2. Clique em "New project".
+      - Nome: la-bela-morena
+      - Database password: crie uma senha forte e GUARDE (num papel/gerenciador).
+      - Region: escolha a mais perto do Brasil (South America / São Paulo, se aparecer).
+      - Plano: Free.
+ 3. Espere uns minutos até o projeto ficar pronto.
+
+---------------------------------------------------------------------
+PASSO B - CRIAR AS TABELAS (copiar e colar)
+---------------------------------------------------------------------
+ 1. No menu da esquerda, abra "SQL Editor" e clique em "New query".
+ 2. Abra o arquivo  01-estrutura.sql  no VS Code, copie TUDO e cole lá.
+    Clique em RUN. Deve aparecer "Success".
+ 3. Nova query: abra o arquivo  02-produtos.sql, copie TUDO, cole e clique em RUN.
+    (ele cadastra as 64 peças com os preços do site)
+
+---------------------------------------------------------------------
+PASSO C - AJUSTES DO LOGIN
+---------------------------------------------------------------------
+ 1. Menu "Authentication" > "Sign In / Providers" > "Email":
+      - Desligue "Confirm email" (por enquanto).
+        Motivo: o envio de e-mails do plano gratuito é muito limitado
+        (cerca de 2 por hora). Com a confirmação ligada, quase ninguém
+        conseguiria se cadastrar. Desligada, a conta já entra na hora.
+        (O nome do menu pode variar um pouco.)
+      - Depois, quando a loja crescer, ligue um provedor de e-mail próprio
+        (SMTP) e pode religar a confirmação.
+ 2. Menu "Authentication" > "URL Configuration":
+      - Site URL: o endereço do seu site. Para testar no computador,
+        use  http://127.0.0.1:5500
+      - Redirect URLs: adicione  http://127.0.0.1:5500/**
+        (e, quando o site estiver no ar, o endereço real com /** no final).
+      Isso faz o link de "Esqueci minha senha" voltar para o seu site.
+
+---------------------------------------------------------------------
+PASSO D - COLAR A URL E A CHAVE NO SITE
+---------------------------------------------------------------------
+ 1. No Supabase, abra "Project Settings" > "API" (ou o botão "Connect").
+ 2. Copie:
+      - Project URL        (algo como https://abcdefgh.supabase.co)
+      - a chave PÚBLICA    (chama "anon" ou "publishable")
+ 3. Abra o js.js, no começo, no bloco LOJA, e preencha:
+
+        supabase: {
+            url: "https://abcdefgh.supabase.co",
+            chave: "COLE_AQUI_A_CHAVE_PUBLICA"
+        }
+
+    ATENÇÃO: NUNCA use a chave "service_role" ou "secret". Ela dá acesso
+    total ao banco. A chave pública é segura porque as regras do banco
+    (já criadas no 01-estrutura.sql) protegem os dados.
+
+---------------------------------------------------------------------
+PASSO E - ARQUIVOS DO SITE
+---------------------------------------------------------------------
+ Troque/crie na pasta do site (com EXATAMENTE estes nomes):
+      js.js              (troca)
+      style.css          (troca)
+      login.html         (troca)
+      carrinho.js        (troca)
+      produto.js         (troca)
+      institucional.html (troca; o seu estava com o nome "insitucional.html")
+ A pasta "supabase" (com este arquivo e os .sql) pode ficar ao lado do site
+ ou fora dele. Não precisa publicar essa pasta.
+
+ O login, o carrinho e o login.html TÊM que ser trocados juntos.
+
+---------------------------------------------------------------------
+PASSO F - TESTAR (nesta ordem)
+---------------------------------------------------------------------
+  [ ] Criar uma conta pelo login.html.
+  [ ] Adicionar peças ao carrinho e aos favoritos.
+  [ ] Abrir o site em OUTRO aparelho/navegador, entrar com o mesmo e-mail
+      e senha: o carrinho e os favoritos devem aparecer.
+  [ ] Finalizar um pedido com RETIRADA + DINHEIRO: deve abrir o WhatsApp
+      com a mensagem "NOVO PEDIDO #1".
+  [ ] Finalizar com ENTREGA + PIX (precisa da chave Pix no carrinho.js).
+  [ ] No Supabase, "Table Editor" > "pedidos": o pedido tem que estar lá.
+  [ ] "Esqueci minha senha" (o e-mail pode demorar e cair no spam).
+
+---------------------------------------------------------------------
+COMO MEXER NO ESTOQUE (por enquanto, pelo Supabase)
+---------------------------------------------------------------------
+ Tabela "estoque" (Table Editor). Cada linha:
+     produto_id | cor | tamanho | quantidade
+ - SEM linha para uma peça = estoque livre (sem controle).
+ - cor vazia      = vale para qualquer cor.
+ - tamanho vazio  = vale para qualquer tamanho.
+ Exemplos:
+     short | (vazio) | M | 3    -> 3 SHORTs tamanho M, de qualquer cor
+     croped | (vazio) | (vazio) | 5   -> 5 CROPEDs no total
+ Quando a quantidade chega a 0, o tamanho aparece riscado no site e o
+ servidor recusa o pedido. Cada venda desconta o estoque sozinha.
+ (O painel da dona, no passo 2, vai fazer isso com botões.)
+
+TAXA DE ENTREGA
+ Tabela "configuracoes", linha "entrega_taxa": coloque o valor em reais
+ (ex.: 8 ou 12.5). 0 = sem taxa (o prazo e o frete continuam combinados
+ pelo WhatsApp). Também dá para desligar "entrega_ativa" ou
+ "retirada_ativa" (true / false).
+
+PEDIDOS
+ Tabela "pedidos" (e "pedido_itens" com as peças de cada um).
+ Para marcar como pago, mude a coluna "status" para  pago  (ou  entregue,
+ cancelado). Pedidos de Pix ficam como "aguardando_pagamento".
+ IMPORTANTE: um pedido de Pix não pago continua segurando o estoque até
+ você cancelar e devolver a quantidade na tabela "estoque" (o painel do
+ passo 2 vai automatizar isso).
+
+PEÇAS NOVAS OU PREÇOS NOVOS
+ 1. Edite o produtos.js como sempre.
+ 2. Abra supabase/gerar-sql-produtos.js no VS Code e rode (F8).
+    Ele atualiza o arquivo 02-produtos.sql.
+ 3. Copie o 02-produtos.sql para o SQL Editor do Supabase e clique em RUN.
+ (Se pular o passo 3, o servidor não conhece a peça e recusa o pedido.)
+
+---------------------------------------------------------------------
+CUIDADOS
+---------------------------------------------------------------------
+ - Plano gratuito: o projeto PAUSA depois de 1 semana sem nenhuma atividade
+   e não faz backup automático. Entre de vez em quando e exporte a tabela
+   "pedidos" (Table Editor > botão de exportar CSV).
+ - O Pix continua sendo conferido por você no aplicativo do banco.
+ - A política de privacidade foi atualizada (agora os dados ficam online).
+   Peça a um contador ou advogado para revisar antes de lançar.
+ - Nunca compartilhe a senha do banco nem a chave service_role/secret.
+
+PROBLEMAS COMUNS
+ - "O login ainda não está disponível": url/chave vazias no js.js.
+ - "Não foi possível conectar": confira a URL (sem espaço) e a internet.
+ - Cadastro/pedido dá erro: abra F12 > Console e mande o erro em vermelho.
+ - O link de "Esqueci minha senha" abre uma página errada: confira
+   "Site URL" e "Redirect URLs" no Passo C.
+ - "A peça ... não está mais disponível": rode o 02-produtos.sql de novo.

@@ -29,6 +29,8 @@
                     <input type="text" name="nome" placeholder="Nome">
                     <input type="email" name="email" placeholder="E-mail">
                     <input type="tel" name="numero" placeholder="(00) 00000-0000" maxlength="15">
+                    <input type="password" name="senha" placeholder="Senha (mínimo 6 caracteres)" autocomplete="new-password">
+                    <input type="password" name="senha2" placeholder="Repita a senha" autocomplete="new-password">
 
                     <button type="button" class="criar btn-confirmar-dados">Confirmar</button>
                     <button type="button" class="voltar-login">Voltar</button>
@@ -64,12 +66,23 @@
             </form>
 
             <form class="form-entrar" hidden novalidate>
-                <input type="email" name="email_login" placeholder="Seu e-mail cadastrado">
-                <input type="tel" name="numero_login" placeholder="(00) 00000-0000" maxlength="15">
+                <input type="email" name="email_login" placeholder="Seu e-mail" autocomplete="email">
+                <input type="password" name="senha_login" placeholder="Sua senha" autocomplete="current-password">
 
                 <button type="submit" class="criar">Entrar</button>
+                <button type="button" class="link-esqueci">Esqueci minha senha</button>
                 <button type="button" class="voltar-login-entrar">Voltar</button>
                 <p class="erro-entrar" aria-live="polite"></p>
+            </form>
+
+            <!-- aparece quando a cliente chega pelo link "criar nova senha" enviado por e-mail -->
+            <form class="form-nova-senha" hidden novalidate>
+                <p class="login-aviso">Escolha uma nova senha</p>
+                <input type="password" name="nova_senha" placeholder="Nova senha (mínimo 6 caracteres)" autocomplete="new-password">
+                <input type="password" name="nova_senha2" placeholder="Repita a nova senha" autocomplete="new-password">
+
+                <button type="submit" class="criar">Salvar nova senha</button>
+                <p class="erro-nova-senha" aria-live="polite"></p>
             </form>
 
         </div>

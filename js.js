@@ -12,7 +12,15 @@ const LOJA = {
         ["Seg. à Sex.", "8h às 17h30"],
         ["Sábado", "8h às 17h"],
         ["Loja virtual", "sempre aberta"]
-    ]
+    ],
+
+    // Conta online (Supabase): cole aqui os dados do seu projeto (veja o LEIA-ME-PASSO-1.txt)
+    // url:   "https://xxxxxxxx.supabase.co"
+    // chave: a chave "anon" ou "publishable" (a pública). NUNCA use a "service_role" / "secret".
+    supabase: {
+        url: "https://oxgnvzqumdfypzxrucdb.supabase.co",
+        chave: "sb_publishable_SOi6dgLgRayyiVQjLM8fgg_RIqFW_ks"
+    }
 };
 
 /* link do WhatsApp da loja, com mensagem pronta (opcional) */
@@ -305,6 +313,308 @@ function chavePerfil(base) {
     return usuario && usuario.email ? `${base}_${usuario.email.toLowerCase()}` : `${base}_visitante`;
 }
 
+/* =====================================================
+   NUVEM (Supabase): contas, carrinho/favoritos e pedidos online
+   O passo a passo para ligar está no arquivo supabase/LEIA-ME-PASSO-1.txt
+   ===================================================== */
+const SUPABASE_BIBLIOTECA = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js";
+const nuvemAtiva = !!(LOJA.supabase && LOJA.supabase.url && LOJA.supabase.chave);
+
+let nuvemIniciando = true;   // vira false no fim do js.js: a 1ª montagem da página não conta como "mudança"
+let nuvemAplicando = false;  // true enquanto o site copia dados do servidor para a tela
+let nuvemPromessa = null;
+let nuvemTemporizador = null;
+let nuvemVersao = 0;
+
+/* devolve o cliente do Supabase (ou null se não estiver configurado ou sem internet).
+   A biblioteca só é baixada na 1ª vez que alguém precisa dela. */
+function obterNuvem() {
+    if (!nuvemAtiva) return Promise.resolve(null);
+    if (nuvemPromessa) return nuvemPromessa;
+
+    nuvemPromessa = new Promise((resolve) => {
+        const criar = () => {
+            try {
+                resolve(window.supabase.createClient(LOJA.supabase.url, LOJA.supabase.chave));
+            } catch {
+                resolve(null);
+            }
+        };
+
+        if (window.supabase && window.supabase.createClient) {
+            criar();
+            return;
+        }
+
+        const script = document.createElement("script");
+        script.src = SUPABASE_BIBLIOTECA;
+        script.onload = criar;
+        script.onerror = () => resolve(null);
+        document.head.appendChild(script);
+    });
+
+    return nuvemPromessa;
+}
+
+async function nuvemSessao() {
+    const cliente = await obterNuvem();
+    if (!cliente) return { cliente: null, sessao: null, erro: true };
+    const { data, error } = await cliente.auth.getSession();
+    return { cliente, sessao: data ? data.session : null, erro: !!error };
+}
+
+/* compara duas listas sem depender da ordem das chaves */
+function ordenarChaves(valor) {
+    if (Array.isArray(valor)) return valor.map(ordenarChaves);
+    if (valor && typeof valor === "object") {
+        return Object.keys(valor).sort().reduce((novo, chave) => {
+            novo[chave] = ordenarChaves(valor[chave]);
+            return novo;
+        }, {});
+    }
+    return valor;
+}
+
+function listasIguais(a, b) {
+    return JSON.stringify(ordenarChaves(a)) === JSON.stringify(ordenarChaves(b));
+}
+
+function lerListaLocal(chave) {
+    try {
+        const lista = JSON.parse(localStorage.getItem(chave));
+        return Array.isArray(lista) ? lista : [];
+    } catch {
+        return [];
+    }
+}
+
+/* chamado quando o carrinho ou os favoritos mudam: guarda uma cópia na conta da cliente */
+function nuvemAgendarEnvio() {
+    if (!nuvemAtiva || nuvemIniciando || nuvemAplicando) return;
+    if (!obterUsuarioLogado()) return;   // visitante: fica só no aparelho
+
+    nuvemVersao++;
+    localStorage.setItem("nuvem_pendente", "1");
+    clearTimeout(nuvemTemporizador);
+    nuvemTemporizador = setTimeout(nuvemEnviarListas, 500);
+}
+
+async function nuvemEnviarListas() {
+    const { cliente, sessao } = await nuvemSessao();
+    if (!cliente || !sessao) return false;
+
+    const versao = nuvemVersao;
+    const { error } = await cliente.from("dados_cliente").upsert({
+        user_id: sessao.user.id,
+        carrinho: carrinho,
+        favoritos: favoritos,
+        atualizado_em: new Date().toISOString()
+    });
+    if (error) return false;
+
+    if (versao === nuvemVersao) localStorage.removeItem("nuvem_pendente");
+    return true;
+}
+
+/* ao abrir qualquer página: confere a sessão e traz o carrinho/favoritos mais recentes da conta */
+async function nuvemSincronizarAoAbrir() {
+    if (!obterUsuarioLogado()) return;
+
+    const { cliente, sessao, erro } = await nuvemSessao();
+    if (!cliente || erro) return;   // sem internet: segue com o que está no aparelho
+
+    if (!sessao) {                  // a sessão acabou: sai da conta neste aparelho
+        localStorage.removeItem("usuarioLogado");
+        window.location.reload();
+        return;
+    }
+
+    if (localStorage.getItem("nuvem_pendente")) {
+        await nuvemEnviarListas();
+        return;
+    }
+
+    const { data, error } = await cliente
+        .from("dados_cliente")
+        .select("carrinho, favoritos")
+        .eq("user_id", sessao.user.id)
+        .maybeSingle();
+    if (error) return;
+
+    if (!data) {
+        await nuvemEnviarListas();
+        return;
+    }
+    if (localStorage.getItem("nuvem_pendente")) return;   // a cliente mexeu enquanto buscávamos
+    if (listasIguais(data.carrinho, carrinho) && listasIguais(data.favoritos, favoritos)) return;
+
+    nuvemAplicando = true;
+    carrinho.splice(0, carrinho.length, ...data.carrinho);
+    favoritos = data.favoritos;
+    atualizarCarrinho();
+    atualizarFavoritos();
+    nuvemAplicando = false;
+}
+
+/* depois de entrar: guarda os dados da conta no aparelho e junta o que a pessoa tinha como visitante */
+async function nuvemCarregarConta(user) {
+    const cliente = await obterNuvem();
+    if (!cliente) throw new Error("SEM_NUVEM");
+
+    const { data: perfil } = await cliente.from("perfis").select("*").eq("id", user.id).maybeSingle();
+    const p = perfil || {};
+    const usuario = {
+        id: user.id,
+        email: user.email,
+        nome: p.nome || "",
+        numero: p.telefone || "",
+        estado: p.estado || "",
+        cidade: p.cidade || "",
+        bairro: p.bairro || "",
+        rua: p.rua || "",
+        numero_casa: p.numero_casa || "",
+        ponto_referencia: p.ponto_referencia || ""
+    };
+    localStorage.setItem("usuarioLogado", JSON.stringify(usuario));
+
+    const { data: dados } = await cliente
+        .from("dados_cliente")
+        .select("carrinho, favoritos")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    const carrinhoConta = (dados && Array.isArray(dados.carrinho)) ? dados.carrinho : [];
+    const favoritosConta = (dados && Array.isArray(dados.favoritos)) ? dados.favoritos : [];
+    const carrinhoVisitante = lerListaLocal("carrinho_visitante");
+    const favoritosVisitante = lerListaLocal("favoritos_visitante");
+
+    carrinhoVisitante.forEach((item) => {
+        const existente = carrinhoConta.find((i) => chaveDe(i) === chaveDe(item));
+        if (existente) {
+            existente.quantidade = (existente.quantidade || 1) + (item.quantidade || 1);
+        } else {
+            carrinhoConta.push(item);
+        }
+    });
+    favoritosVisitante.forEach((item) => {
+        if (!favoritosConta.some((f) => f.nome === item.nome)) favoritosConta.push(item);
+    });
+
+    const email = String(user.email).toLowerCase();
+    localStorage.setItem(`carrinho_${email}`, JSON.stringify(carrinhoConta));
+    localStorage.setItem(`favoritos_${email}`, JSON.stringify(favoritosConta));
+    localStorage.removeItem("carrinho_visitante");
+    localStorage.removeItem("favoritos_visitante");
+
+    const misturou = carrinhoVisitante.length > 0 || favoritosVisitante.length > 0;
+    if (misturou || !dados) {
+        localStorage.setItem("nuvem_pendente", "1");   // será enviado assim que a próxima página abrir
+    } else {
+        localStorage.removeItem("nuvem_pendente");
+    }
+
+    return usuario;
+}
+
+async function nuvemEntrar(email, senha) {
+    const cliente = await obterNuvem();
+    if (!cliente) throw new Error("SEM_NUVEM");
+    const { data, error } = await cliente.auth.signInWithPassword({ email, password: senha });
+    if (error) throw error;
+    await nuvemCarregarConta(data.user);
+}
+
+async function nuvemCadastrar(dados) {
+    const cliente = await obterNuvem();
+    if (!cliente) throw new Error("SEM_NUVEM");
+
+    const { data, error } = await cliente.auth.signUp({
+        email: dados.email.trim().toLowerCase(),
+        password: dados.senha,
+        options: {
+            data: {
+                nome: dados.nome.trim(),
+                telefone: dados.numero,
+                estado: dados.estado,
+                cidade: dados.cidade,
+                bairro: dados.bairro.trim(),
+                rua: dados.rua.trim(),
+                numero_casa: dados.numero_casa.trim(),
+                ponto_referencia: (dados.ponto_referencia || "").trim()
+            }
+        }
+    });
+    if (error) throw error;
+
+    // com "Confirm email" ligado no Supabase, a conta só entra depois que a pessoa confirma pelo e-mail
+    if (!data.session) return { precisaConfirmar: true };
+
+    await nuvemCarregarConta(data.user);
+    return { precisaConfirmar: false };
+}
+
+async function nuvemEnviarRecuperacao(email) {
+    const cliente = await obterNuvem();
+    if (!cliente) throw new Error("SEM_NUVEM");
+    const volta = window.location.href.split("#")[0].split("?")[0];
+    const { error } = await cliente.auth.resetPasswordForEmail(email, { redirectTo: volta });
+    if (error) throw error;
+}
+
+/* grava as mudanças do "Editar conta" (o e-mail é o login e não muda por aqui) */
+async function nuvemSalvarPerfil(usuario, dados) {
+    const cliente = await obterNuvem();
+    if (!cliente) throw new Error("SEM_NUVEM");
+
+    const { error } = await cliente.from("perfis").upsert({
+        id: usuario.id,
+        nome: dados.nome,
+        telefone: dados.numero,
+        estado: dados.estado,
+        cidade: dados.cidade,
+        bairro: dados.bairro,
+        rua: dados.rua,
+        numero_casa: dados.numero_casa,
+        ponto_referencia: dados.ponto_referencia || "",
+        atualizado_em: new Date().toISOString()
+    });
+    if (error) throw error;
+
+    const atualizado = { ...usuario, ...dados, email: usuario.email, id: usuario.id };
+    localStorage.setItem("usuarioLogado", JSON.stringify(atualizado));
+}
+
+async function nuvemSair() {
+    clearTimeout(nuvemTemporizador);
+    if (localStorage.getItem("nuvem_pendente")) await nuvemEnviarListas();
+
+    const cliente = await obterNuvem();
+    if (cliente) {
+        try {
+            await cliente.auth.signOut({ scope: "local" });   // sai só neste aparelho
+        } catch {
+            /* sem internet: a sessão local é apagada do mesmo jeito abaixo */
+        }
+    }
+
+    const usuario = obterUsuarioLogado();
+    if (usuario && usuario.email) {
+        const email = usuario.email.toLowerCase();
+        localStorage.removeItem(`carrinho_${email}`);     // os dados continuam salvos na conta
+        localStorage.removeItem(`favoritos_${email}`);
+    }
+    localStorage.removeItem("usuarioLogado");
+    localStorage.removeItem("nuvem_pendente");
+}
+
+/* quem já está logado carrega a biblioteca em todas as páginas; visitante só nas páginas que precisam */
+if (nuvemAtiva) {
+    const paginasQueUsam = /(produto|carrinho|login)\.html$/i.test(window.location.pathname);
+    if (obterUsuarioLogado() || paginasQueUsam || document.body.classList.contains("pagina-login")) {
+        obterNuvem();
+    }
+}
+
 /* ---------- CARRINHO (persistente no perfil mesmo ao atualizar) ---------- */
 const contador = document.getElementById("contador-carrinho");
 let carrinho = JSON.parse(localStorage.getItem(chavePerfil("carrinho"))) || [];
@@ -377,6 +687,7 @@ function atualizarCarrinho() {
     }
 
     desenharPainelCarrinho();
+    nuvemAgendarEnvio();
 }
 
 /* dados de um card de produto */
@@ -584,6 +895,7 @@ function atualizarFavoritos() {
     desenharFavoritos();
     sincronizarCoracoes();
     if (typeof window.aoMudarFavoritos === "function") window.aoMudarFavoritos();   // página da peça
+    nuvemAgendarEnvio();
 }
 
 function removerFavorito(nome) {
@@ -909,8 +1221,16 @@ function criarOuAbrirModalPerfil(usuario) {
 
     overlay.querySelector(".perfil-fechar").addEventListener("click", fecharModalPerfil);
     overlay.querySelector(".perfil-editar").addEventListener("click", () => mostrarFormularioPerfil(usuario));
-    overlay.querySelector(".perfil-sair").addEventListener("click", () => {
-        localStorage.removeItem("usuarioLogado");
+    overlay.querySelector(".perfil-sair").addEventListener("click", async () => {
+        const botaoSair = overlay.querySelector(".perfil-sair");
+        botaoSair.disabled = true;
+        botaoSair.textContent = "Saindo...";
+
+        if (nuvemAtiva) {
+            await nuvemSair();
+        } else {
+            localStorage.removeItem("usuarioLogado");
+        }
         fecharModalPerfil();
         window.location.reload();
     });
@@ -1072,6 +1392,14 @@ function mostrarFormularioPerfil(usuario) {
         form.elements.numero.value = formatarTelefone(form.elements.numero.value);
     });
 
+    // com conta online, o e-mail é o login e não é trocado por aqui
+    if (nuvemAtiva) {
+        form.elements.email.readOnly = true;
+        form.elements.email.classList.add("campo-travado");
+        overlay.querySelector(".perfil-form-aviso").textContent =
+            "O e-mail é o seu login e não pode ser alterado por aqui. Se precisar trocar, fale com a loja.";
+    }
+
     selectEstadoPerfil.addEventListener("change", () => {
         selectEstadoPerfil.classList.remove("campo-erro");
         opcaoUnica(selectCidadePerfil, "", "Carregando cidades...");
@@ -1089,7 +1417,7 @@ function mostrarFormularioPerfil(usuario) {
         criarOuAbrirModalPerfil(obterUsuarioLogado());
     });
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const dados = { ...usuario };
@@ -1127,7 +1455,21 @@ function mostrarFormularioPerfil(usuario) {
             return;
         }
 
-        salvarEdicaoConta(usuario.email, dados);
+        if (nuvemAtiva) {
+            const botaoSalvar = form.querySelector(".perfil-salvar");
+            botaoSalvar.disabled = true;
+            botaoSalvar.textContent = "Salvando...";
+            try {
+                await nuvemSalvarPerfil(usuario, dados);
+            } catch {
+                erro.textContent = "Não foi possível salvar agora. Confira sua internet e tente de novo.";
+                botaoSalvar.disabled = false;
+                botaoSalvar.textContent = "Salvar alterações";
+                return;
+            }
+        } else {
+            salvarEdicaoConta(usuario.email, dados);
+        }
 
         // recarrega para todas as telas (carrinho, endereço...) usarem os dados novos
         sessionStorage.setItem("avisoConta", "Dados atualizados ✓");
@@ -1360,13 +1702,21 @@ if (btnConfirmarDados && etapaDados && etapaLocalizacao) {
     btnConfirmarDados.addEventListener("click", (e) => {
         e.preventDefault();
         const camposEtapa1 = Array.from(etapaDados.querySelectorAll("input, select"));
-        const ok = validarCampos(camposEtapa1, "Preencha nome, e-mail e número.");
+        const ok = validarCampos(camposEtapa1, "Preencha nome, e-mail, número e senha.");
         if (!ok) return;
 
         if (inputNumero && inputNumero.value.replace(/\D/g, "").length < 10) {
             inputNumero.classList.add("campo-erro");
             if (msgErroCadastro) msgErroCadastro.textContent = "Digite um número válido com DDD.";
             inputNumero.focus();
+            return;
+        }
+
+        const problemaLogin = validarEmailESenhaCadastro();
+        if (problemaLogin) {
+            formCadastro.elements[problemaLogin.campo].classList.add("campo-erro");
+            if (msgErroCadastro) msgErroCadastro.textContent = problemaLogin.mensagem;
+            formCadastro.elements[problemaLogin.campo].focus();
             return;
         }
 
@@ -1428,43 +1778,209 @@ if (btnIrLoja) {
     });
 }
 
+/* =====================================================
+   ENTRAR, CADASTRAR E RECUPERAR A SENHA (conta online)
+   ===================================================== */
+const formNovaSenha = document.querySelector(".login-box .form-nova-senha");
+const msgErroNovaSenha = document.querySelector(".login-box .erro-nova-senha");
+const btnEsqueci = document.querySelector(".login-box .link-esqueci");
+const veioDeRecuperacao = window.location.hash.includes("type=recovery");   // clicou no link do e-mail
+
+const AVISO_SEM_NUVEM = "O login ainda não está disponível. Falta ligar o Supabase (veja o LEIA-ME-PASSO-1).";
+
+function bloquearBotao(botao, textoOcupado) {
+    if (!botao) return () => {};
+    const original = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = textoOcupado;
+    return () => {
+        botao.disabled = false;
+        botao.textContent = original;
+    };
+}
+
+function mostrarMensagemEntrar(texto, ok = false) {
+    if (!msgErroEntrar) return;
+    msgErroEntrar.textContent = texto;
+    msgErroEntrar.classList.toggle("ok", ok);
+}
+
+/* traduz os erros do Supabase para uma frase que a cliente entende */
+function mensagemErroAuth(erro) {
+    const texto = `${(erro && erro.code) || ""} ${(erro && erro.message) || ""}`.toLowerCase();
+
+    if (!navigator.onLine || texto.includes("failed to fetch") || texto.includes("network") || texto.includes("sem_nuvem")) {
+        return "Não foi possível conectar. Verifique sua internet e tente de novo.";
+    }
+    if (texto.includes("invalid_credentials") || texto.includes("invalid login")) {
+        return "E-mail ou senha incorretos.";
+    }
+    if (texto.includes("email_not_confirmed") || texto.includes("not confirmed")) {
+        return "Confirme seu e-mail antes de entrar (veja a caixa de entrada e o spam).";
+    }
+    if (texto.includes("user_already_exists") || texto.includes("already registered")) {
+        return 'Já existe uma conta com esse e-mail. Use "Já tenho conta".';
+    }
+    if (texto.includes("same_password")) {
+        return "A nova senha precisa ser diferente da anterior.";
+    }
+    if (texto.includes("weak_password") || texto.includes("at least 6")) {
+        return "A senha precisa ter pelo menos 6 caracteres.";
+    }
+    if (texto.includes("rate_limit") || texto.includes("rate limit")) {
+        return "Muitas tentativas seguidas. Aguarde um pouco e tente de novo.";
+    }
+    if (texto.includes("link_expirado")) {
+        return 'Esse link expirou. Peça um novo em "Esqueci minha senha".';
+    }
+    return "Não foi possível concluir agora. Tente novamente em instantes.";
+}
+
+function validarEmailESenhaCadastro() {
+    const email = formCadastro.elements.email.value.trim();
+    const senha = formCadastro.elements.senha.value;
+    const senha2 = formCadastro.elements.senha2.value;
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return { campo: "email", mensagem: "Digite um e-mail válido." };
+    }
+    if (senha.length < 6) {
+        return { campo: "senha", mensagem: "A senha precisa ter pelo menos 6 caracteres." };
+    }
+    if (senha !== senha2) {
+        return { campo: "senha2", mensagem: "As duas senhas precisam ser iguais." };
+    }
+    return null;
+}
+
+/* ---------- entrar ---------- */
 if (formEntrar) {
-    formEntrar.addEventListener("submit", (e) => {
+    formEntrar.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const emailDigitado = formEntrar.email_login.value.trim().toLowerCase();
-        const numeroDigitado = formEntrar.numero_login.value.replace(/\D/g, "");
 
-        const usuarios = obterUsuariosCadastrados();
-        const encontrado = usuarios.find(
-            (u) =>
-                u.email.toLowerCase() === emailDigitado &&
-                u.numero.replace(/\D/g, "") === numeroDigitado
-        );
+        const email = formEntrar.email_login.value.trim().toLowerCase();
+        const senha = formEntrar.senha_login.value;
 
-        if (!encontrado) {
-            if (msgErroEntrar) {
-                msgErroEntrar.textContent = "Conta não encontrada. Verifique e-mail e número ou crie uma conta.";
-            }
+        if (!email || !senha) {
+            mostrarMensagemEntrar("Digite seu e-mail e sua senha.");
+            return;
+        }
+        if (!nuvemAtiva) {
+            mostrarMensagemEntrar(AVISO_SEM_NUVEM);
             return;
         }
 
-        salvarUsuarioLogado(encontrado);
-        juntarCarrinhoVisitante();
-        window.location.href = destinoAposLogin;
+        mostrarMensagemEntrar("");
+        const liberar = bloquearBotao(formEntrar.querySelector('button[type="submit"]'), "Entrando...");
+        try {
+            await nuvemEntrar(email, senha);
+            window.location.href = destinoAposLogin;
+        } catch (erro) {
+            mostrarMensagemEntrar(mensagemErroAuth(erro));
+            liberar();
+        }
     });
 }
 
-if (formCadastro && etapaLocalizacao) {
-    formCadastro.addEventListener("submit", (e) => {
+/* ---------- esqueci minha senha ---------- */
+if (btnEsqueci && formEntrar) {
+    btnEsqueci.addEventListener("click", async () => {
+        const email = formEntrar.email_login.value.trim().toLowerCase();
+
+        if (!email) {
+            mostrarMensagemEntrar('Digite seu e-mail acima e clique de novo em "Esqueci minha senha".');
+            formEntrar.email_login.focus();
+            return;
+        }
+        if (!nuvemAtiva) {
+            mostrarMensagemEntrar(AVISO_SEM_NUVEM);
+            return;
+        }
+
+        const liberar = bloquearBotao(btnEsqueci, "Enviando...");
+        try {
+            await nuvemEnviarRecuperacao(email);
+            mostrarMensagemEntrar("Se esse e-mail tiver uma conta, enviamos um link para criar uma nova senha. Olhe também o spam.", true);
+        } catch (erro) {
+            mostrarMensagemEntrar(mensagemErroAuth(erro));
+        }
+        liberar();
+    });
+}
+
+/* ---------- nova senha (a cliente chegou pelo link do e-mail) ---------- */
+function mostrarTelaNovaSenha() {
+    if (!formNovaSenha) return;
+    setVisibilidade(telaInicial, false);
+    setVisibilidade(formCadastro, false);
+    setVisibilidade(formEntrar, false);
+    setVisibilidade(formNovaSenha, true, "flex");
+}
+
+if (formNovaSenha && nuvemAtiva) {
+    if (veioDeRecuperacao) mostrarTelaNovaSenha();
+
+    obterNuvem().then((cliente) => {
+        if (!cliente) return;
+        cliente.auth.onAuthStateChange((evento) => {
+            if (evento === "PASSWORD_RECOVERY") mostrarTelaNovaSenha();
+        });
+    });
+
+    formNovaSenha.addEventListener("submit", async (e) => {
         e.preventDefault();
 
-        const camposEtapa1 = etapaDados
-            ? Array.from(etapaDados.querySelectorAll("input, select"))
-            : [];
-        if (!validarCampos(camposEtapa1, "Preencha nome, e-mail e número.")) {
+        const senha = formNovaSenha.nova_senha.value;
+        const senha2 = formNovaSenha.nova_senha2.value;
+        const mostrarErro = (texto) => { if (msgErroNovaSenha) msgErroNovaSenha.textContent = texto; };
+
+        if (senha.length < 6) { mostrarErro("A senha precisa ter pelo menos 6 caracteres."); return; }
+        if (senha !== senha2) { mostrarErro("As duas senhas precisam ser iguais."); return; }
+
+        mostrarErro("");
+        const liberar = bloquearBotao(formNovaSenha.querySelector('button[type="submit"]'), "Salvando...");
+        try {
+            const cliente = await obterNuvem();
+            if (!cliente) throw new Error("SEM_NUVEM");
+
+            const { data } = await cliente.auth.getSession();
+            if (!data || !data.session) throw new Error("LINK_EXPIRADO");
+
+            const { error } = await cliente.auth.updateUser({ password: senha });
+            if (error) throw error;
+
+            await nuvemCarregarConta(data.session.user);
+            window.location.href = destinoAposLogin;
+        } catch (erro) {
+            mostrarErro(mensagemErroAuth(erro));
+            liberar();
+        }
+    });
+}
+
+/* ---------- criar conta ---------- */
+if (formCadastro && etapaLocalizacao) {
+    formCadastro.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const voltarParaDados = () => {
             setVisibilidade(etapaLocalizacao, false);
             setVisibilidade(etapaConfirmacao, false);
             setVisibilidade(etapaDados, true, "flex");
+        };
+
+        const camposEtapa1 = etapaDados ? Array.from(etapaDados.querySelectorAll("input, select")) : [];
+        if (!validarCampos(camposEtapa1, "Preencha nome, e-mail, número e senha.")) {
+            voltarParaDados();
+            return;
+        }
+
+        const problemaLogin = validarEmailESenhaCadastro();
+        if (problemaLogin) {
+            voltarParaDados();
+            formCadastro.elements[problemaLogin.campo].classList.add("campo-erro");
+            if (msgErroCadastro) msgErroCadastro.textContent = problemaLogin.mensagem;
+            formCadastro.elements[problemaLogin.campo].focus();
             return;
         }
 
@@ -1478,27 +1994,92 @@ if (formCadastro && etapaLocalizacao) {
         );
         if (!ok) return;
 
+        if (!nuvemAtiva) {
+            if (msgErroCadastro) msgErroCadastro.textContent = AVISO_SEM_NUVEM;
+            return;
+        }
+
         const dados = Object.fromEntries(new FormData(formCadastro));
-        const favVisitante = JSON.parse(localStorage.getItem("favoritos_visitante")) || [];
-        const carVisitante = JSON.parse(localStorage.getItem("carrinho_visitante")) || [];
+        const liberar = bloquearBotao(etapaLocalizacao.querySelector('button[type="submit"]'), "Criando conta...");
 
-        salvarUsuarioLogado(dados);
+        try {
+            const resultado = await nuvemCadastrar(dados);
 
-        if (favVisitante.length > 0) {
-            localStorage.setItem(chavePerfil("favoritos"), JSON.stringify(favVisitante));
-            localStorage.removeItem("favoritos_visitante");
-        }
-        if (carVisitante.length > 0) {
-            localStorage.setItem(chavePerfil("carrinho"), JSON.stringify(carVisitante));
-            localStorage.removeItem("carrinho_visitante");
-        }
+            setVisibilidade(etapaDados, false);
+            setVisibilidade(etapaLocalizacao, false);
+            setVisibilidade(etapaConfirmacao, true, "flex");
 
-        setVisibilidade(etapaDados, false);
-        setVisibilidade(etapaLocalizacao, false);
-        setVisibilidade(etapaConfirmacao, true, "flex");
-
-        if (resumoConfirmacao) {
-            resumoConfirmacao.textContent = `${dados.nome} — ${dados.cidade}/${dados.estado}`;
+            const titulo = etapaConfirmacao ? etapaConfirmacao.querySelector(".confirmacao-titulo") : null;
+            if (resultado.precisaConfirmar) {
+                if (titulo) titulo.textContent = "Falta só confirmar seu e-mail";
+                if (resumoConfirmacao) {
+                    resumoConfirmacao.textContent = `Enviamos um link para ${dados.email}. Depois de confirmar, é só entrar com seu e-mail e senha.`;
+                }
+                if (btnIrLoja) btnIrLoja.style.display = "none";
+            } else if (resumoConfirmacao) {
+                resumoConfirmacao.textContent = `${dados.nome} — ${dados.cidade}/${dados.estado}`;
+            }
+        } catch (erro) {
+            if (msgErroCadastro) msgErroCadastro.textContent = mensagemErroAuth(erro);
+            liberar();
         }
     });
+}
+
+/* =====================================================
+   PEÇAS OCULTAS PELA DONA (painel admin.html)
+   A lista vem do Supabase. Se não der para consultar (sem internet, Supabase
+   desligado), nenhuma peça é escondida: a loja continua funcionando.
+   ===================================================== */
+let pecasOcultasPromessa = null;
+
+/* devolve [{id, nome}, ...] das peças ocultas (lista vazia se algo falhar) */
+function carregarPecasOcultas() {
+    if (pecasOcultasPromessa) return pecasOcultasPromessa;
+    pecasOcultasPromessa = (async () => {
+        try {
+            const cliente = await obterNuvem();
+            if (!cliente) return [];
+            const { data, error } = await cliente.rpc("pecas_ocultas");
+            return !error && Array.isArray(data) ? data : [];
+        } catch {
+            return [];
+        }
+    })();
+    return pecasOcultasPromessa;
+}
+
+(function esconderPecasOcultas() {
+    if (!nuvemAtiva || document.body.classList.contains("pagina-login")) return;
+    if (!document.querySelector(".produto")) return;
+
+    carregarPecasOcultas().then((ocultas) => {
+        if (!ocultas.length) return;
+        const nomes = new Set(ocultas.map((p) => p.nome));
+
+        document.querySelectorAll(".produto").forEach((card) => {
+            const titulo = card.querySelector("h3");
+            if (titulo && nomes.has(titulo.textContent.trim())) card.classList.add("oculto-loja");
+        });
+
+        // página de categoria/pesquisa que ficou sem nenhuma peça visível
+        const lista = document.querySelector(".produtos");
+        if (document.getElementById("titulo-categoria") && lista && !document.querySelector(".sem-resultado")) {
+            const algumaVisivel = [...document.querySelectorAll(".produto")].some((c) => getComputedStyle(c).display !== "none");
+            if (!algumaVisivel) {
+                const aviso = document.createElement("p");
+                aviso.className = "sem-resultado";
+                aviso.textContent = "Nenhum produto encontrado.";
+                lista.after(aviso);
+            }
+        }
+    });
+})();
+
+/* =====================================================
+   FIM DO ARQUIVO: começa a sincronizar com a conta
+   ===================================================== */
+nuvemIniciando = false;
+if (nuvemAtiva && !document.body.classList.contains("pagina-login")) {
+    nuvemSincronizarAoAbrir();
 }

@@ -2294,3 +2294,180 @@ footer.rodape {
         grid-template-columns: 1fr;
     }
 }
+
+/* ---------- LOGIN: senha, "esqueci minha senha" e nova senha ---------- */
+.login-box .form-nova-senha {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.login-box .form-nova-senha input {
+    width: 100%;
+    max-width: 240px;
+    padding: 9px 15px;
+    margin-bottom: 8px;
+    border-radius: 30px;
+    border: 1.5px solid rgba(114, 83, 148, 0.35);
+    background-color: rgba(255, 255, 255, 0.85);
+    color: #3d2459;
+    font-family: inherit;
+    font-size: 0.86rem;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.login-box .login-aviso {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #3d2459;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.login-box .erro-nova-senha {
+    width: 100%;
+    max-width: 240px;
+    min-height: 16px;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #b91c3c;
+    text-align: center;
+}
+
+.login-box .link-esqueci {
+    margin-top: 8px;
+    background: none;
+    border: none;
+    color: #7c58a1;
+    font-size: 0.82rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.login-box .link-esqueci:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.login-box .erro-entrar.ok {
+    color: #2f7d4f;
+}
+
+.login-box .criar:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.perfil-form .campo-travado {
+    background: #f1ecf8;
+    color: #6f548c;
+    cursor: not-allowed;
+}
+
+/* ---------- CARRINHO: entrega ou retirada ---------- */
+.recebimento {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.recebimento-opcao {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #d8cfba;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.recebimento-opcao input {
+    margin-top: 4px;
+    accent-color: var(--roxo);
+}
+
+.recebimento-opcao strong {
+    display: block;
+    font-weight: 500;
+}
+
+.recebimento-opcao small {
+    color: #6b5b45;
+    font-size: 12px;
+}
+
+.recebimento-opcao.ativo {
+    border-color: var(--lilas);
+    background: #f1ecf8;
+}
+
+.recebimento-detalhe {
+    margin-top: 14px;
+}
+
+.recebimento-aviso {
+    color: #b91c3c;
+}
+
+.recebimento-nota {
+    font-size: 13px;
+    color: #6b5b45;
+}
+
+.link-acao {
+    margin-top: 6px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--lilas);
+    font-family: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+#resumo-valores {
+    padding-top: 12px;
+}
+
+.resumo-linha {
+    display: flex;
+    justify-content: space-between;
+    color: #6b5b45;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.checkout-erro a {
+    color: var(--roxo);
+    font-weight: 500;
+}
+
+.btn-confirmar-pagamento:disabled,
+.btn-add-produto:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ---------- PÁGINA DA PEÇA: esgotado ---------- */
+.opcao.esgotado,
+.opcao:disabled {
+    opacity: 0.4;
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .recebimento {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ---------- peça escondida pela dona no painel ---------- */
+.produto.oculto-loja {
+    display: none !important;
+}
