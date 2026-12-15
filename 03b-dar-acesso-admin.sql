@@ -12,7 +12,7 @@
 -- =====================================================================
 do $$
 declare
-    v_email text := lower(trim('tpessoademelo@gmail.com'));
+    v_email text := lower(trim('EMAIL'));
     v_id    uuid;
 begin
     select id into v_id from auth.users where lower(email) = v_email;
