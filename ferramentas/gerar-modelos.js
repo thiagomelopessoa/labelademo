@@ -71,7 +71,7 @@ function saia(s) {
 const CALCAS = { // [externo no joelho, externo na barra, interno na barra, barra]
     skinny: [52, 35, 10, 852], legging: [50, 33, 11, 852], reta: [60, 54, 8, 862], mom: [68, 46, 8, 838], alfaiataria: [60, 50, 8, 858],
     wide: [80, 98, 6, 874], pantalona: [88, 116, 5, 878], flare: [53, 88, 6, 876], jogger: [70, 42, 8, 836], cargo: [72, 62, 8, 858],
-    clochard: [66, 44, 8, 842], pantacourt: [84, 98, 8, 735], short: [0, 78, 8, 535]
+    clochard: [66, 44, 8, 842], pantacourt: [84, 98, 8, 735], short: [0, 78, 8, 535], bermuda: [0, 80, 8, 640]
 };
 function calca(tipo, lado) {
     const [j, e, i, b] = CALCAS[tipo], q = ["clochard", "jogger", "cargo", "mom"].includes(tipo) ? 71 : 67;
@@ -124,6 +124,7 @@ function modelo(look, o = {}) {
     s += par(`<path d="M64 435${curva([[64, 435], [62, 530], [46, 645], [47, 715], [27, 850], [27, 872]])}L13 872${curva([[13, 872], [13, 850], [8, 715], [11, 645], [2, 478]])}Z" fill="${K}"/>`);
     const sap = look.sapato || "#2b1d1c";
     s += par(costas ? `<path d="M11 852H29L30 892H10Z" fill="${sap}"/>` : `<path d="M11 862Q20 872 29 862Q37 885 34 902Q22 912 10 902Q7 885 11 862Z" fill="${sap}"/>`);
+    if (look.bota) s += par(`<path d="M4 700Q28 708 51 700L47 760L34 852Q40 886 36 902Q22 912 9 902Q6 880 11 852Z" fill="${look.bota}" stroke="${esc(look.bota, .4)}" stroke-opacity=".6"/>` + tr("M14 780Q26 788 42 780M14 820Q24 828 36 820", look.bota, 1.5, .4));
     // tronco, pescoço e braços
     const corpo = lateral(205, 478, 0);
     s += `<path d="M-15 160V188Q-18 200 -62 208${curva(esp(corpo))}L64 478${curva([...corpo].reverse())}Q18 200 15 188V160Z" fill="${K}"/>`;
@@ -218,8 +219,17 @@ function look(id, c) {
     const P = (tipo, o = {}) => ({ cima: { cor: clara ? "#8a6f9e" : "#fbf7f1", barra: 352, manga: "regata", gola: "quadrado" }, baixo: { calca: tipo, cor: c, ...o }, baixoPorCima: true });
     const V = (o, s, tx, extra = {}) => ({ cima: { cor: c, barra: 362, gola: "redonda", manga: "regata", tx, ...o }, baixo: { saia: 1, cor: c, tx, semCos: 1, topo: 352, barra: 690, larg: 88, ...s }, ...extra });
     const T = {
-        "conjunto-saia": C({ barra: 432, folga: 5, gola: "v", botoes: [282, 34], botao: 5, corBotao: "#d9a860" }, { saia: 1, cor: c, barra: 535, larg: 72, reta: 1 }),
-        "conjunto-botao": C({ barra: 440, folga: 6, gola: "quadrado", botoes: [290, 36], botao: 5, corBotao: "#f3d9a8", bolsos: 396 }, { saia: 1, cor: c, barra: 530, larg: 72, reta: 1 }),
+        // dez peças de destaque (inventadas)
+        "short": { ...P("short", { cinto: "#4a2f22" }), sapato: "#8a5a3c" },
+        "croped": C({ manga: "bufante", gola: "quadrado", barra: 335 }, { calca: "mom", cor: JEANS, tx: "jeans" }),
+        "conjunto-saia": C({ barra: 345, manga: "curta", gola: "v", folga: 4 }, { saia: 1, cor: c, barra: 700, larg: 104, babado: 1 }),
+        "conjunto-botao": C({ barra: 400, folga: 7, manga: "curta", gola: "camisa", botoes: [248, 30], botao: 4.5, corBotao: "#fbf7f1" }, { saia: 1, cor: c, barra: 600, larg: 84, costuraCentro: 1 }),
+        "camisa": C({ barra: 440, folga: 11, manga: "longa", mangaLarga: 33, gola: "camisa", botoes: [248, 30], tx: "linho" }),
+        "conjunto-tomara": C({ barra: 345, gola: "reto", liso: 1, elastico: 1 }, { calca: "pantalona", cor: c }),
+        "conjunto-bermudao": C({ barra: 338, gola: "redonda", manga: "regata", tx: "canelado" }, { calca: "bermuda", cor: "#efe3d0", cinto: "#6b4a35" }),
+        "colete": C({ barra: 415, folga: 6, gola: "v", botoes: [284, 30], botao: 4.5, corBotao: "#4a2f22", bolsos: 372 }, { calca: "alfaiataria", cor: "#5a4034" }),
+        "conjunto-corset": C({ barra: 372, gola: "coracao", alcinha: 1, corset: 1, liso: 1 }, { calca: "wide", cor: c }),
+        "conjunto-bota": C({ barra: 340, manga: "longa", gola: "alta", tx: "canelado" }, { saia: 1, cor: "#6b4a35", barra: 545, larg: 76 }, { bota: "#3a2620" }),
         "conjunto-alfaiataria": C({ barra: 445, folga: 9, manga: "longa", gola: "blazer", botoes: [318, 40], botao: 5, bolsos: 398 }, { calca: "short", cor: c }),
         "conjunto-linho-camisa-e-short": C({ barra: 435, folga: 11, manga: "curta", gola: "camisa", botoes: [248, 30], tx: "linho" }, { calca: "short", cor: c, tx: "linho" }),
         "conjunto-canelado-cropped-e-calca": C({ manga: "alca", gola: "quadrado", tx: "canelado" }, { calca: "flare", cor: c, tx: "canelado" }),
@@ -275,7 +285,7 @@ function look(id, c) {
 function foto(id, cor, vista, m) {
     const g = "f" + (++seq), tipo = id.split("-")[0];
     const vb = vista === "detalhe" ? (tipo === "calca" ? [-100, 325, 200, 250] : tipo === "vestido" ? [-112, 190, 224, 280] : [-100, 188, 200, 250])
-        : tipo === "calca" ? [-252, 288, 504, 630] : tipo === "blusa" || tipo === "cropped" ? [-196, 28, 392, 490] : [-358, 24, 716, 895];
+        : tipo === "calca" ? [-252, 288, 504, 630] : ["blusa", "cropped", "croped", "camisa", "colete"].includes(tipo) ? [-196, 28, 392, 490] : [-358, 24, 716, 895];
     const [x, y, w, h] = vb, f1 = mix(cla(cor, .78), "#f4ebe2", .55), f2 = mix(cla(cor, .5), "#e0d0c4", .6);
     return `<svg width="600" height="750" viewBox="${vb.join(" ")}"><defs><linearGradient id="${g}" x2="0" y2="1"><stop offset="0" stop-color="${f1}"/><stop offset="1" stop-color="${f2}"/></linearGradient></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${g})"/>${vista === "detalhe" ? "" : `<path d="M-165 960V250A165 165 0 0 1 165 250V960Z" fill="#fff" fill-opacity=".38"/><ellipse cx="0" cy="904" rx="120" ry="11" fill="#3a2320" fill-opacity=".16"/>`}${modelo(look(id, cor), { costas: vista === "costas", m })}</svg>`;
 }
@@ -287,12 +297,14 @@ function banner(a, b, c, trio, texto) {
     return `<svg width="1600" height="1000" viewBox="0 0 1600 1000"><defs><linearGradient id="${g}" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#${g})"/><rect y="880" width="1600" height="120" fill="${esc(b, .22)}"/><path d="M480 880V400A320 320 0 0 1 1120 400V880Z" fill="${c}" fill-opacity=".5"/><path d="M505 880V402A295 295 0 0 1 1095 402V880" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>${planta(250, 800, .95, c)}${planta(1370, 800, .95, c)}${texto ? `<text x="800" y="225" text-anchor="middle" font-family="Georgia,serif" font-size="150" letter-spacing="8" fill="#fbeee0" fill-opacity=".92">MORENA CLEAN</text>` : ""}${trio.map(([id, cor, m], i) => `<g transform="translate(${[580, 800, 1020][i]} ${[128, 108, 128][i] + (texto ? 130 : 0)}) scale(${texto ? .8 : .93})"><ellipse cx="0" cy="904" rx="90" ry="10" fill="#200f14" fill-opacity=".25"/>${modelo(look(id, cor), { m })}</g>`).join("")}</svg>`;
 }
 
+const DESTAQUES = {
+    "short": "#b5593c", "croped": "#d9a441", "conjunto-saia": "#2f6f6a", "conjunto-botao": "#7fa3c7", "camisa": "#9fb8a0",
+    "conjunto-tomara": "#e08573", "conjunto-bermudao": "#8a6f9e", "colete": "#c9963f", "conjunto-corset": "#6d1f33", "conjunto-bota": "#eee6d6"
+};
 const lista = [], fotos = [];
 const add = (arq, svg) => { lista.push(arq); fotos.push(svg); };
 CATALOGO.forEach((p, i) => {
-    // as duas peças antigas que tinham foto de pessoa real
-    if (p.id === "conjunto-saia") return add(p.foto, foto(p.id, "#b3262e", "frente", 0));
-    if (p.id === "conjunto-botao") return add(p.foto, foto(p.id, "#f0aa95", "frente", 1));
+    if (DESTAQUES[p.id]) return add(p.foto, foto(p.id, DESTAQUES[p.id], "frente", i));
     if (!p.foto.startsWith("produtos/novos/")) return;
     [p.foto, ...p.fotos].forEach((f, k) => add(f, foto(p.id, p.cores[k % p.cores.length].hex, ["frente", "costas", "detalhe"][k], i)));
     p.cores.forEach(c => c.foto && add(c.foto, foto(p.id, c.hex, "frente", i)));
@@ -304,13 +316,10 @@ for (let i = 0; i < fotos.length; i += 20) {
     fs.writeFileSync(path.join(saida, nome + ".html"), pagina(fotos.slice(i, i + 20).join("")));
     folhas.push({ nome, w: 3000, h: 3000, cols: 5, cw: 600, ch: 750, arquivos: lista.slice(i, i + 20) });
 }
-const banners = [
-    banner("#b79acb", "#7d5f99", "#d9c3e4", [["vestido-midi-canelado", "#6b4a35", 0], ["conjunto-alfaiataria", "#eee6d6", 1], ["vestido-tubinho", "#2a2526", 2]]),
-    banner("#d88b7c", "#a34b48", "#f0c3b2", [["conjunto-saia", "#b3262e", 2], ["vestido-longo-com-fenda", "#b3262e", 0], ["vestido-gode", "#b3262e", 1]]),
-    banner("#c9a58b", "#8f6650", "#ecd7c4", [["conjunto-estampado-saia-e-top", "#eee6d6", 1], ["conjunto-cetim-camisa-e-calca", "#6d1f33", 2], ["conjunto-blazer-e-saia", "#3f6b4f", 0]]),
-    banner("#9fb09a", "#5f7663", "#d3ddcb", [["conjunto-colete-e-saia-midi", "#eee6d6", 3], ["vestido-envelope", "#b5593c", 4], ["conjunto-pantacourt", "#9886ba", 5]])
+const banners = [ // só a tela de login usa; o slide principal usa imagens/slide-*
+    banner("#c9a58b", "#8f6650", "#ecd7c4", [["conjunto-estampado-saia-e-top", "#eee6d6", 1], ["conjunto-cetim-camisa-e-calca", "#6d1f33", 2], ["conjunto-blazer-e-saia", "#3f6b4f", 0]])
 ];
 fs.writeFileSync(path.join(saida, "banner.html"), pagina(banners.join("")));
-folhas.push({ nome: "banner", w: 1600, h: 4000, cols: 1, cw: 1600, ch: 1000, arquivos: [1, 2, 3, 4].map(i => `imagens/modelos-${i}.jpg`) });
+folhas.push({ nome: "banner", w: 1600, h: 1000, cols: 1, cw: 1600, ch: 1000, arquivos: ["imagens/modelos-3.jpg"] });
 fs.writeFileSync(path.join(saida, "lista.json"), JSON.stringify(folhas));
-console.log(lista.length + " fotos de peças + 4 banners");
+console.log(lista.length + " fotos de peças + 1 imagem do login");
