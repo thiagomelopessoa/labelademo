@@ -1,5 +1,5 @@
 -- =====================================================================
--- LA BELA MORENA - PASSO 3: estatísticas do painel (aba "Estatísticas")
+-- MORENA CLEAN - PASSO 3: estatísticas do painel (aba "Estatísticas")
 --
 -- COMO USAR: rode DEPOIS do 01, 02 e 03.
 -- No Supabase: "SQL Editor" > "New query", cole este arquivo INTEIRO

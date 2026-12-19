@@ -1,5 +1,5 @@
 =====================================================================
- LA BELA MORENA - PASSO 1: CONTAS REAIS, PEDIDOS E ESTOQUE (Supabase)
+ MORENA CLEAN - PASSO 1: CONTAS REAIS, PEDIDOS E ESTOQUE (Supabase)
 =====================================================================
 
 O QUE MUDA NO SITE
@@ -19,7 +19,7 @@ PASSO A - CRIAR O PROJETO NO SUPABASE (grátis)
 ---------------------------------------------------------------------
  1. Entre em supabase.com e crie uma conta.
  2. Clique em "New project".
-      - Nome: la-bela-morena
+      - Nome: morena-clean
       - Database password: crie uma senha forte e GUARDE (num papel/gerenciador).
       - Region: escolha a mais perto do Brasil (South America / São Paulo, se aparecer).
       - Plano: Free.

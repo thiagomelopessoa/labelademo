@@ -379,7 +379,7 @@
         raiz.replaceChildren(
             h("header", { class: "adm-topo" },
                 h("div", { class: "adm-topo-linha" },
-                    h("div", { class: "adm-marca" }, "LA BELA MORENA", h("small", null, "Painel da loja")),
+                    h("div", { class: "adm-marca" }, "MORENA CLEAN", h("small", null, "Painel da loja")),
                     vivo,
                     botaoSom,
                     h("button", { type: "button", class: "adm-btn-topo", onclick: () => recarregarTudoSilencioso().then(() => { desenharAba(); aviso("Atualizado."); }) }, "Atualizar"),

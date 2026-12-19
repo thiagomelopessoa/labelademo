@@ -11,7 +11,7 @@
                 (a "foto" da cor é opcional: se tiver, aparece ao escolher a cor)
    tamanhos  -> OPCIONAL: [] se a peça não tem tamanho
    descricao -> OPCIONAL: texto que aparece na página da peça
-   destaque  -> true = aparece em "DESTAQUE LA BELA" na página inicial
+   destaque  -> true = aparece em "DESTAQUE MORENA CLEAN" na página inicial
                 (sem isso, a peça aparece só na categoria e na pesquisa)
 
    As peças das seções NOVAS abaixo usam fotos de exemplo em

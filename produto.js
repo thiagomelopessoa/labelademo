@@ -14,7 +14,7 @@ if (!produtoAtual) {
     document.getElementById("produto-nao-encontrado").hidden = false;
 } else {
     detalhe.hidden = false;
-    document.title = produtoAtual.nome + " - LA BELA MORENA";
+    document.title = produtoAtual.nome + " - MORENA CLEAN";
 
     const fotoPrincipal = document.getElementById("detalhe-foto");
     const miniaturas = document.getElementById("detalhe-miniaturas");

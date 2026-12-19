@@ -7,7 +7,7 @@
 const CONFIG = {
     whatsapp: LOJA.whatsapp,       // vem do js.js (dados da loja)
     pixChave: "81993598420",                  // chave Pix da loja (CPF, CNPJ, e-mail, telefone ou aleatória)
-    pixNome: "LA BELA MORENA",     // nome do recebedor (até 25 letras, sem acento)
+    pixNome: "MORENA CLEAN",     // nome do recebedor (até 25 letras, sem acento)
     pixCidade: "PAUDALHO"          // cidade do recebedor (até 15 letras, sem acento)
 };
 
@@ -265,7 +265,7 @@ function nomeDaForma(forma) {
 function montarMensagem(pedido) {
     const linhas = [];
 
-    linhas.push(`*NOVO PEDIDO #${pedido.id} - LA BELA MORENA*`, "");
+    linhas.push(`*NOVO PEDIDO #${pedido.id} - MORENA CLEAN*`, "");
     linhas.push(`*Cliente:* ${pedido.cliente_nome || ""}`);
     linhas.push(`*Telefone:* ${pedido.cliente_telefone || ""}`);
     linhas.push(`*E-mail:* ${pedido.cliente_email || ""}`, "");

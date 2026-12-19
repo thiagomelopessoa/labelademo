@@ -1,5 +1,5 @@
 =====================================================================
- LA BELA MORENA - PASSO 2: PAINEL DA DONA (admin.html)
+ MORENA CLEAN - PASSO 2: PAINEL DA DONA (admin.html)
 =====================================================================
 
 O QUE O PAINEL FAZ

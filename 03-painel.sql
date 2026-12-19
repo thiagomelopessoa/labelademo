@@ -1,5 +1,5 @@
 -- =====================================================================
--- LA BELA MORENA - PASSO 2: painel da dona (admin.html)
+-- MORENA CLEAN - PASSO 2: painel da dona (admin.html)
 --
 -- COMO USAR: rode DEPOIS do 01-estrutura.sql e do 02-produtos.sql.
 -- No Supabase: "SQL Editor" > "New query", cole este arquivo INTEIRO

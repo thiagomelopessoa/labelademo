@@ -2,7 +2,7 @@
    DADOS DA LOJA - edite só aqui (rodapé, WhatsApp e páginas)
    ===================================================== */
 const LOJA = {
-    nome: "LA BELA MORENA",
+    nome: "MORENA CLEAN",
     whatsapp: "5581999999999",                       // 55 + DDD + número (só dígitos)
     telefone: "(81) 9 9999-9999",
     instagram: "https://www.instagram.com/usario",   // troque pelo @ da loja
@@ -100,7 +100,7 @@ function urlWhatsapp(mensagem) {
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.5a6 6 0 1 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg>
                     </a>
                 </div>
-                <a class="rodape-botao" href="${urlWhatsapp("Olá! Vim pelo site da La Bela Morena.")}" target="_blank" rel="noopener noreferrer">Fale conosco &gt;</a>
+                <a class="rodape-botao" href="${urlWhatsapp("Olá! Vim pelo site da Morena Clean.")}" target="_blank" rel="noopener noreferrer">Fale conosco &gt;</a>
             </div>
         </div>
 
@@ -152,7 +152,7 @@ function urlWhatsapp(mensagem) {
 
         <div class="endereco-botoes">
             <a class="btn-comprar" href="${LOJA.mapa}" target="_blank" rel="noopener noreferrer">COMO CHEGAR</a>
-            <a class="btn-contorno" href="${urlWhatsapp("Olá! Vim pelo site da La Bela Morena.")}" target="_blank" rel="noopener noreferrer">CHAMAR NO WHATSAPP</a>
+            <a class="btn-contorno" href="${urlWhatsapp("Olá! Vim pelo site da Morena Clean.")}" target="_blank" rel="noopener noreferrer">CHAMAR NO WHATSAPP</a>
         </div>
     `;
 
@@ -166,7 +166,7 @@ function urlWhatsapp(mensagem) {
 
 /* links de WhatsApp espalhados pelas páginas passam a usar o número da loja */
 document.querySelectorAll('a[href="https://wa.me"]').forEach((link) => {
-    link.href = urlWhatsapp(link.classList.contains("whatsapp-float") ? "Olá! Vim pelo site da La Bela Morena." : "");
+    link.href = urlWhatsapp(link.classList.contains("whatsapp-float") ? "Olá! Vim pelo site da Morena Clean." : "");
 });
 document.querySelectorAll("a[data-whatsapp]").forEach((link) => {
     link.href = urlWhatsapp(link.dataset.whatsapp);
@@ -178,7 +178,7 @@ document.querySelectorAll("[data-loja]").forEach((el) => {
 });
 
 /* ---------- PEÇAS DO CATÁLOGO (produtos.js) VIRAM CARDS ---------- */
-/* - na página inicial: só as peças com destaque: true entram em "DESTAQUE LA BELA"
+/* - na página inicial: só as peças com destaque: true entram em "DESTAQUE MORENA CLEAN"
    - na página de categoria/pesquisa: todas as peças do catálogo entram (o filtro esconde o que não combina)
    Peças que já estão escritas no HTML não são repetidas. */
 (function montarCards() {

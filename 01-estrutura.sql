@@ -1,5 +1,5 @@
 -- =====================================================================
--- LA BELA MORENA - PASSO 1: contas, pedidos e estoque
+-- MORENA CLEAN - PASSO 1: contas, pedidos e estoque
 --
 -- COMO USAR: no Supabase, abra "SQL Editor" > "New query", cole este
 -- arquivo INTEIRO e clique em RUN. Pode rodar de novo sem problema.
